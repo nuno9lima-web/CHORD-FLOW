@@ -241,6 +241,8 @@ body.vocals-mode{--lime:#b9a5ff;background:radial-gradient(ellipse at 50% 0%,#30
 .rec-muted{font-size:11px;color:#b1a9bd}
 .rec-audio{width:100%;height:34px;margin:6px 0}
 .rec-lyrics{width:100%;box-sizing:border-box;background:#242031;color:#eee5ff;border:1px solid #514568;border-radius:7px;padding:8px;font:inherit;font-size:13px}
+
+.syll-line{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}.syll-cell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 4px;background:#282135;border:1px solid #493c60;border-radius:8px;min-width:42px}.syll-cell input:first-child{width:55px;text-align:center;background:transparent;color:#e5d9fa;border:0;font-size:13px}.syll-cell input[type=number]{width:32px;text-align:center;font-size:9px;opacity:.65}.syll-cell span{font-size:12px;color:#c5b4ff}.syll-notes{display:flex;gap:3px;flex-wrap:wrap}.syll-notes button{padding:4px!important;font-size:11px!important;color:#d9cbff}.rec-harmony{border-top:1px solid #4d4262;padding-top:12px;margin-top:15px}.rec-hchoice{display:inline-flex;flex-direction:column;margin:3px;padding:7px;border:1px solid #4d4262;border-radius:8px}.rec-hchoice.selected{border-color:#c5b4ff;background:#352b4c}.rec-hchoice small{font-size:9px;color:#b1a9bd}
 </style><main><header class="header"><div><h1>chordflow<span>.</span></h1><p>CREATE BY EAR.</p><div id="currentSong" class="song-name">Nova música</div></div><div class="songs"><button id="songToggle" aria-expanded="false">☰ Músicas ▾</button><div id="songMenu" class="song-menu" hidden></div></div></header><nav class="instrument-switch" aria-label="Instrumento"><button id="modeGuitar" type="button" aria-pressed="true">♬ Guitarra</button><button id="modePiano" type="button" aria-pressed="false">▥ Piano</button><button id="modeVocals" type="button" aria-pressed="false">◉ Vocals</button></nav><section id="vocalApp" hidden aria-label="Vocal harmony"></section><section id="capoPanel" hidden><div class="capo-head"><span>CAPO DA GUITARRA</span><strong id="capoLabel">Sem capo</strong></div><div id="capoButtons" class="capo-buttons"></div><small>Formas de guitarra → notas reais no piano</small></section><h3>SELECT YOUR KEY</h3><div class="key-picker" id="keyPicker"><div class="key-families" id="families"></div></div><p>Passa o rato ou toca numa letra para escolher maior, menor ou sustenido.</p><h3 id="key">IN KEY</h3><div class="cards" id="basic"></div><h3>MORE COLOR</h3><div class="cards" id="color"></div><h3 class="hint">OUTSIDE KEY</h3><div class="cards out" id="outside"></div><p class="degree-legend">I – vii° · Graus harmónicos da tonalidade</p><section class="character-panel" aria-labelledby="characterTitle"><h3 id="characterTitle">CHARACTER · Guia harmónico</h3><div class="character-options" id="characterOptions"></div><div class="character-degrees" id="characterDegrees"></div><div id="characterAnalysis" class="character-analysis" aria-live="polite"></div></section><h3 id="progressionTitle">YOUR PROGRESSION</h3><label style="margin-top:0;font-size:12px">Vista da progressão <select id="shapeView"><option value="guitar">Guitarra · diagramas</option><option value="names">Só acordes</option></select></label><div class="seq" id="seq"></div><p id="status">Usa + ou arrasta um acorde para a progressão.</p><p>Toca para ouvir. Usa + para adicionar. Passa o rato, usa o ícone de guitarra ou mantém pressionado para explorar posições. Clique direito na progressão para retirar.</p><div class="controls"><button id="play">▶ Play</button><button id="undo">↶ Desfazer</button><button id="clear">Limpar</button><button id="saveSong">Salvar</button><button id="shareSong">↗ Partilhar</button></div><div class="transport-extra"><button id="loopToggle" type="button" aria-pressed="true">↻ Loop ON</button><label>Duração <select id="bars"><option value="1">1 compasso</option><option value="2">2 compassos</option><option value="4">4 compassos</option></select></label><span id="beatDisplay" aria-live="polite"></span></div><label>BPM <input id="bpm" type="number" min="40" max="200" value="70"></label><label>Som <select id="sound"><option value="guitar">Guitarra acústica sintetizada</option><option value="sine">Piano suave sintetizado</option><option value="triangle">Timbre quente sintetizado</option></select></label><footer><p>Som de guitarra por síntese física · sem amostras reais.</p></footer><dialog id="saveDialog" class="save-dialog"><form id="saveForm"><strong>Salvar música</strong><input id="songInput" placeholder="Ex.: Música 8" maxlength="80" required><div class="controls"><button type="button" id="cancelSave">Cancelar</button><button id="confirmSave" type="submit">Salvar</button></div></form></dialog><dialog id="shareDialog" class="save-dialog"><strong>Partilhar música</strong><p id="shareInfo">Envia este link para ouvir a progressão.</p><input id="shareLink" readonly><div class="controls"><button id="copyShare">Copiar link</button><button id="nativeShare">Enviar</button><button id="closeShare">Fechar</button></div></dialog></main><script>
 const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];let root=1,minor=true,seq=[],ctx,playing=false,token=0,dragChord=null;const $=s=>document.getElementById(s);
 // Recover legacy section-based songs as one continuous progression.
@@ -423,22 +425,64 @@ function recAnalyze(buf){
  return runs.filter(r=>r.count>=3);
 }
 function recHarmony(n){const style=vocalStyles.find(x=>x.id===vocalMood)||vocalStyles[0];return style.intervals.map(k=>vmove(n,k))}
+
+let recHarmonyMode='thirdUp';
+function recSyllables(word){
+ const lang=recorderPanel.querySelector('#recLang').value;
+ let w=word.trim();if(!w)return [];
+ // Heuristic written syllables; user can edit them, including silent e and elisions.
+ if(lang.startsWith('fr'))w=w.replace(/(qu|gu)/gi,m=>m[0]+'§');
+ const groups=[...w.matchAll(/[aeiouyàâäéèêëîïôöùûüÿœæáíóúãõ§]+/gi)];
+ if(groups.length<2)return [word];
+ let cuts=[];for(let i=0;i<groups.length-1;i++){let end=groups[i].index+groups[i][0].length;let next=groups[i+1].index;let gap=w.slice(end,next);cuts.push(end+Math.max(0,gap.length-1))}
+ const out=[];let start=0;for(const c of cuts){out.push(w.slice(start,c));start=c}out.push(w.slice(start));return out.map(x=>x.replace(/§/g,'u')).filter(Boolean);
+}
 function recAutoWords(){
- const words=recorderPanel.querySelector('#recLyrics').value.trim().split(/\\s+/).filter(Boolean);if(!words.length||!recNotes.length){recWords=[];return}
- // Default: map words over detected notes, not recording silence; editable below.
- recWords=words.map((word,i)=>{const a=Math.floor(i*recNotes.length/words.length),b=Math.max(a,Math.floor((i+1)*recNotes.length/words.length)-1);return {word,start:recNotes[a].start,end:recNotes[b].end}});
+ const words=recorderPanel.querySelector('#recLyrics').value.trim().split(/\s+/).filter(Boolean);
+ recWords=words.flatMap((word,wi)=>recSyllables(word).map((syll,si)=>({word:syll,group:wi,first:si===0})));
+ recWords.forEach((w,i)=>w.count=Math.max(0,Math.floor((i+1)*recNotes.length/recWords.length)-Math.floor(i*recNotes.length/recWords.length)));recAssign();recDraw();
+}
+function recHarmonyChoice(n,mode=recHarmonyMode){
+ if(mode==='octave')return n+12;
+ if(mode==='thirdDown')return vmove(n,-2);
+ if(mode==='sixthUp')return vmove(n,5);
+ if(mode==='thirdUp')return vmove(n,2);
+ return n;
+}
+function recPlayLine(mode){
+ if(!recNotes.length)return;
+ ctx??=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();const start=recNotes[0].start,now=ctx.currentTime;
+ recNotes.forEach(n=>{const midi=mode==='lead'?n.midi:recHarmonyChoice(n.midi,mode);const t=now+n.start-start;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=440*2**((midi-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.025);g.gain.setValueAtTime(.12,Math.max(t+.026,now+n.end-start-.04));g.gain.exponentialRampToValueAtTime(.0001,Math.max(t+.05,now+n.end-start));o.connect(g).connect(ctx.destination);o.start(t);o.stop(Math.max(t+.06,now+n.end-start+.01))});
 }
 function recDraw(){
  const host=recorderPanel.querySelector('#recTimeline');host.replaceChildren();
  if(!recNotes.length){host.textContent='Aucune note stable détectée pour le moment.';return}
- const table=document.createElement('table');table.className='rec-table';table.innerHTML='<thead><tr><th>Temps</th><th>Mot</th><th>Note chantée</th><th>Harmonie</th><th>Écoute</th></tr></thead>';const body=document.createElement('tbody');
- recNotes.forEach((n,i)=>{const tr=document.createElement('tr');const time=document.createElement('td');time.textContent=n.start.toFixed(2)+'s';time.title='Cliquer pour écouter à partir de cette note';time.style.cursor='pointer';time.onclick=()=>{const audio=recorderPanel.querySelector('#recPlayback');audio.currentTime=n.start;audio.play().catch(()=>{})};
- const word=document.createElement('td');const matching=recWords.filter(w=>n.start<w.end&&n.end>w.start);word.textContent=matching.map(w=>w.word).join(' ')||'—';
- const lead=document.createElement('td');lead.textContent=vname(n.midi);const harmony=document.createElement('td');harmony.textContent=recHarmony(n.midi).map(vname).join(' / ');
- const listen=document.createElement('td');const btn=document.createElement('button');btn.textContent='▶';btn.title='Écouter la note et ses harmonies';btn.onclick=()=>vocalAudition([n.midi,...recHarmony(n.midi)]);listen.append(btn);tr.append(time,word,lead,harmony,listen);body.append(tr)});
- table.append(body);host.append(table);
- if(recWords.length){const edit=document.createElement('div');edit.className='rec-muted';edit.textContent='Ajuster le début et la fin de chaque mot (secondes) :';host.append(edit);
- recWords.forEach(w=>{const row=document.createElement('div');row.className='rec-actions';const label=document.createElement('span');label.textContent=w.word;label.style.minWidth='70px';row.append(label);['start','end'].forEach(k=>{const input=document.createElement('input');input.type='number';input.step='.01';input.min='0';input.value=w[k].toFixed(2);input.setAttribute('aria-label',w.word+' '+k);input.style.width='75px';input.onchange=()=>{const value=Number(input.value);if(Number.isFinite(value)&&value>=0)w[k]=value;recDraw()};row.append(input)});host.append(row)})}
+ const heading=document.createElement('h3');heading.textContent='01 · Ta phrase chantée';host.append(heading);
+ const hint=document.createElement('p');hint.className='rec-muted';hint.textContent='Chaque syllabe est au-dessus de sa note. Une syllabe peut porter plusieurs notes. La répartition initiale est estimée : modifie les syllabes ou leur nombre de notes si nécessaire.';host.append(hint);
+ const line=document.createElement('div');line.className='syll-line';
+ recWords.forEach((w,i)=>{
+  const cell=document.createElement('div');cell.className='syll-cell';
+  const input=document.createElement('input');input.value=w.word;input.setAttribute('aria-label','Syllabe '+(i+1));input.onchange=()=>{w.word=input.value};
+  const notes=document.createElement('div');notes.className='syll-notes';
+  const a=0,b=w.count||0;
+  (w.indices||[]).map(j=>recNotes[j]).filter(Boolean).forEach(n=>{const btn=document.createElement('button');btn.textContent=vname(n.midi);btn.title=n.start.toFixed(2)+' s · écouter la note';btn.onclick=()=>vocalAudition([n.midi]);notes.append(btn)});
+  const count=document.createElement('input');count.type='number';count.min=0;count.max=recNotes.length;count.value=w.count??b-a;count.title='Nombre de notes sur cette syllabe';count.setAttribute('aria-label','Nombre de notes sur '+w.word);count.onchange=()=>{w.count=Math.max(0,Number(count.value)||0);recAssign();recDraw()};
+  cell.append(input,notes,count);line.append(cell);
+ });
+ if(!recWords.length){const p=document.createElement('p');p.textContent='Ajoute tes paroles ci-dessus puis clique sur « Associer les mots aux notes ». ';host.append(p)}
+ host.append(line);
+ const harmony=document.createElement('section');harmony.className='rec-harmony';harmony.innerHTML='<h3>02 · Choisis ton harmonie</h3><p class="rec-muted">La même phrase, avec une autre ligne vocale. Clique pour écouter une proposition.</p>';
+ const choices=[['thirdDown','Harmonie basse','Tierce diatonique en dessous'],['thirdUp','Harmonie haute','Tierce diatonique au-dessus'],['sixthUp','Plus aérienne','Sixte diatonique au-dessus'],['octave','Octave','Doublage une octave au-dessus']];
+ choices.forEach(([id,title,desc])=>{const card=document.createElement('div');card.className='rec-hchoice'+(id===recHarmonyMode?' selected':'');const b=document.createElement('button');b.textContent=(id===recHarmonyMode?'● ':'○ ')+title;b.onclick=()=>{recHarmonyMode=id;recDraw();recPlayLine(id)};const small=document.createElement('small');small.textContent=desc;card.append(b,small);harmony.append(card)});
+ const hl=document.createElement('div');hl.className='syll-line';recWords.forEach(w=>{const c=document.createElement('div');c.className='syll-cell';const label=document.createElement('span');label.textContent=w.word;const ns=document.createElement('div');ns.className='syll-notes';(w.indices||[]).forEach(i=>{const n=recNotes[i];if(n){const x=document.createElement('button');x.textContent=vname(recHarmonyChoice(n.midi));x.onclick=()=>vocalAudition([n.midi,recHarmonyChoice(n.midi)]);ns.append(x)}});c.append(label,ns);hl.append(c)});harmony.append(hl);
+ const play=document.createElement('button');play.textContent='▶ Écouter toute cette harmonie';play.onclick=()=>recPlayLine(recHarmonyMode);harmony.append(play);host.append(harmony);
+}
+function recAssign(){
+ if(!recWords.length)return;
+ const total=recWords.reduce((s,w)=>s+(w.count||0),0);
+ if(!total){recWords.forEach((w,i)=>w.count=Math.max(0,Math.floor((i+1)*recNotes.length/recWords.length)-Math.floor(i*recNotes.length/recWords.length)))}
+ let cursor=0;recWords.forEach(w=>{const count=Math.max(0,Math.min(w.count||0,recNotes.length-cursor));w.indices=Array.from({length:count},(_,i)=>cursor+i);cursor+=count});
+ if(cursor<recNotes.length)recWords[recWords.length-1].indices.push(...Array.from({length:recNotes.length-cursor},(_,i)=>cursor+i));
 }
 recorderPanel.querySelector('#recWordsToggle').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',String(on));e.currentTarget.textContent='Paroles : '+(on?'ON':'OFF')};
 recorderPanel.querySelector('#recAlign').onclick=()=>{recAutoWords();recDraw()};
