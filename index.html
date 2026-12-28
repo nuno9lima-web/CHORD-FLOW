@@ -693,8 +693,29 @@ function scheduleTransportChord(c,t,d){
 }
 function visualAt(t,fn,k){const id=setTimeout(()=>{visualTimers.delete(id);if(playing&&k===token)fn()},Math.max(0,(t-ctx.currentTime)*1000));visualTimers.add(id)}
 function stopPlay(){playing=false;token++;clearInterval(transportTimer);transportTimer=null;visualTimers.forEach(clearTimeout);visualTimers.clear();activeNodes.forEach(n=>{try{n.stop()}catch(e){}});activeNodes.clear();document.querySelectorAll('.seq-chord.is-playing').forEach(e=>e.classList.remove('is-playing'));$('play').textContent='▶ Play';$('beatDisplay').textContent=''}
-function renderSongs(){const m=$('songMenu');m.replaceChildren();const fresh=document.createElement('button');fresh.className='new';fresh.textContent='＋ Nova música';fresh.onclick=()=>{stopPlay();root=0;minor=false;seq=[];normalizeRows(null);custom=null;$('bpm').value=70;$('bars').value='1';loopEnabled=true;$('loopToggle').textContent='↻ Loop ON';$('loopToggle').setAttribute('aria-pressed','true');$('currentSong').textContent='Nova música';save();render();toggleSongs(false)};m.append(fresh);Object.keys(songs).forEach(name=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{stopPlay();const s=songs[name];root=s.root;minor=s.minor;seq=legacyProgression(s.sections,s.seq);normalizeRows(s.sectionRows);custom=s.custom||null;$('shapeView').value=s.shapeView||'guitar';$('bpm').value=s.bpm||70;$('bars').value=s.bars||'1';loopEnabled=s.loopEnabled!==false;$('loopToggle').textContent=loopEnabled?'↻ Loop ON':'↻ Loop OFF';$('loopToggle').setAttribute('aria-pressed',String(loopEnabled));$('sound').value=s.sound||'guitar';$('currentSong').textContent=name+' · edição';save();render();toggleSongs(false);$('status').textContent=name+' carregada. Altera e salva para atualizar.'};m.append(b)})}
-function toggleSongs(open){$('songMenu').hidden=!open;$('songToggle').setAttribute('aria-expanded',String(open))}
+let libraryFolder=null;
+function renderSongs(){
+ const m=$('songMenu');m.replaceChildren();
+ const add=(label,fn,cls='')=>{const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;m.append(b);return b};
+ if(!libraryFolder){
+  add('📁 Instrumentales',()=>{libraryFolder='instrumental';renderSongs()},'folder instrumental');
+  add('📁 Harmonies',()=>{libraryFolder='harmonies';renderSongs()},'folder harmonies');return;
+ }
+ add('‹ Tous les dossiers',()=>{libraryFolder=null;renderSongs()},'back');
+ if(libraryFolder==='instrumental'){
+  const temp=document.createElement('div'),menu=$('songMenu');
+  menu.id='songMenuOriginal';temp.id='songMenu';temp.hidden=true;document.body.append(temp);
+  try{renderInstrumentalSongs();[...temp.children].forEach(b=>{b.addEventListener('click',()=>{toggleSongs(false)});menu.append(b)})}finally{temp.remove();menu.id='songMenu'}
+ }else{
+  add('＋ Nouvelle harmonie',()=>{window.vocalLibrary?.fresh();setInstrument('vocals');toggleSongs(false)},'new');
+  add('＋ Enregistrer l’harmonie actuelle',()=>{setInstrument('vocals');window.vocalLibrary?.saveNamed();toggleSongs(false)},'new');
+  const names=window.vocalLibrary?.names()||[];
+  if(!names.length)add('Aucune harmonie enregistrée',()=>{},'empty').disabled=true;
+  names.forEach(name=>{const row=document.createElement('div');row.className='library-song';const b=document.createElement('button');b.textContent=name;b.onclick=async()=>{setInstrument('vocals');await window.vocalLibrary.loadNamed(name);toggleSongs(false)};const del=document.createElement('button');del.textContent='×';del.title='Supprimer '+name;del.setAttribute('aria-label','Supprimer '+name);del.onclick=async()=>{if(confirm('Supprimer l’harmonie « '+name+' » ?')){await window.vocalLibrary.remove(name);renderSongs()}};row.append(b,del);m.append(row)});
+ }
+}
+function renderInstrumentalSongs(){const m=$('songMenu');m.replaceChildren();const fresh=document.createElement('button');fresh.className='new';fresh.textContent='＋ Nova música';fresh.onclick=()=>{stopPlay();root=0;minor=false;seq=[];normalizeRows(null);custom=null;$('bpm').value=70;$('bars').value='1';loopEnabled=true;$('loopToggle').textContent='↻ Loop ON';$('loopToggle').setAttribute('aria-pressed','true');$('currentSong').textContent='Nova música';save();render();toggleSongs(false)};m.append(fresh);Object.keys(songs).forEach(name=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{stopPlay();const s=songs[name];root=s.root;minor=s.minor;seq=legacyProgression(s.sections,s.seq);normalizeRows(s.sectionRows);custom=s.custom||null;$('shapeView').value=s.shapeView||'guitar';$('bpm').value=s.bpm||70;$('bars').value=s.bars||'1';loopEnabled=s.loopEnabled!==false;$('loopToggle').textContent=loopEnabled?'↻ Loop ON':'↻ Loop OFF';$('loopToggle').setAttribute('aria-pressed',String(loopEnabled));$('sound').value=s.sound||'guitar';$('currentSong').textContent=name+' · edição';save();render();toggleSongs(false);$('status').textContent=name+' carregada. Altera e salva para atualizar.'};m.append(b)})}
+function toggleSongs(open){$('songMenu').hidden=!open;$('songToggle').setAttribute('aria-expanded',String(open));if(!open){libraryFolder=null;renderSongs()}}
 $('songToggle').onclick=()=>toggleSongs($('songMenu').hidden);
 function suggestName(){let i=1;while(Object.hasOwn(songs,'Música '+i))i++;return 'Música '+i}
 $('saveSong').onclick=()=>{const current=$('currentSong').textContent.split(' ·')[0];$('songInput').value=Object.hasOwn(songs,current)?current:suggestName();$('saveDialog').showModal();$('songInput').select()};
@@ -807,6 +828,19 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 #vocalApp .v28-note{font-size:11px;color:#a89bb9}
 #vocalApp details summary{cursor:pointer;color:#c8b7e5;font-size:13px}
 #vocalApp .v28-panel p{font-size:12px;color:#b8a9c8;line-height:1.5}
+
+#vocalApp .v31-tabs{display:flex;gap:7px;margin:12px 0 8px}#vocalApp .v31-tab{flex:1;padding:9px 14px;border:1px solid transparent;border-radius:10px;font-weight:700;opacity:.65}#vocalApp .v31-tab.selected{opacity:1;box-shadow:0 0 0 1px currentColor inset}
+#vocalApp .v31-tab.lead,#vocalApp .v31-label.lead,#vocalApp .v31-row.lead .v31-word{color:#8ce5b2;background:#14362a}#vocalApp .v31-tab.low,#vocalApp .v31-label.low,#vocalApp .v31-row.low .v31-word{color:#84bfff;background:#142b49}#vocalApp .v31-tab.high,#vocalApp .v31-label.high,#vocalApp .v31-row.high .v31-word{color:#f5a6e4;background:#42223e}#vocalApp .v31-tab.same,#vocalApp .v31-label.same,#vocalApp .v31-row.same .v31-word{color:#e6c18a;background:#3c3020}
+#vocalApp .v31-label{font-size:11px;font-weight:700;letter-spacing:.07em;padding:8px 10px;border-radius:8px;margin-bottom:8px}#vocalApp .v31-listen{margin:0 0 10px;border-radius:9px;padding:8px 12px;font-weight:600}#vocalApp .v31-listen.lead,#vocalApp .v31-row.lead .v31-note{background:#20513b;color:#b9ffd4}#vocalApp .v31-listen.low,#vocalApp .v31-row.low .v31-note{background:#204b79;color:#c3e1ff}#vocalApp .v31-listen.high,#vocalApp .v31-row.high .v31-note{background:#6b345e;color:#ffd2f4}#vocalApp .v31-listen.same,#vocalApp .v31-row.same .v31-note{background:#5b472b;color:#ffe1a7}#vocalApp .v31-cell .v31-word{display:block;padding:5px 8px;border-radius:7px 7px 0 0;font-weight:650}#vocalApp .v31-cell .v31-note{width:100%;border-radius:0 0 7px 7px;padding:7px 4px;font-weight:700}#vocalApp .v31-cell select{margin-top:5px;background:#282036;color:#eee5fa}#vocalApp .v31-delete{margin-left:auto;color:#f2a0a9!important;background:transparent!important;border:1px solid #a34d5d!important;border-radius:8px;padding:7px 10px}
+/* Song library folders */
+.song-menu{width:min(280px,85vw);max-height:360px}
+.song-menu .folder{font-weight:650;display:block;padding:13px 10px}
+.song-menu .instrumental{color:#a7e8ba}.song-menu .harmonies{color:#d8b8ff}
+.song-menu .back{color:#b4aaa9;border-bottom:1px solid #536458;margin-bottom:5px}
+.song-menu .empty{color:#9e999e;font-size:12px;cursor:default}
+.library-song{display:flex;align-items:center;gap:3px}.library-song button:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.library-song button:last-child{width:30px;color:#d9a5a9;text-align:center;padding:8px 0}
+#vocalApp .v32-save{background:#5b4081;color:#f2e7ff;font-weight:650;margin:0 0 8px}
+#vocalApp .v32-name{font-size:13px;color:#c9b5ff;margin-bottom:10px}
 </style>
 <script>
 (()=>{
@@ -823,6 +857,8 @@ const harmonyFamilies={
 };
 const modes=Object.values(harmonyFamilies).flat();
 const keyNames=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+let vocalName='Nouvelle harmonie', vocalNamesStore={};
+try{vocalNamesStore=JSON.parse(localStorage.getItem('chordflow-vocal-named-index')||'{}')}catch(e){}
 let key=0,minor=false,character='Standard',mode='thirdDown',phrases=[],active=-1,stream=null,media=null,chunks=[],recording=false,busy=false,playing=null,db=null;
 const storage='chordflow-vocal-song-v28';
 function pc(n){return (n%12+12)%12}
@@ -838,11 +874,12 @@ function harmony(n){
 function el(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x}
 function btn(text,fn,cls){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
 function persist(){
- try{localStorage.setItem(storage,JSON.stringify({key,minor,character,mode,text:$v('v28Lyrics')?.value||'',phrases:phrases.map(p=>({text:p.text,notes:p.notes,blob:p.blob||null,runs:p.runs||[],warnings:p.warnings||[],accepted:!!p.accepted}))},(k,v)=>k==='blob'?undefined:v))}catch(e){}
- if(db){try{db.transaction('songs','readwrite').objectStore('songs').put({key,minor,character,mode,text:$v('v28Lyrics')?.value||'',phrases:phrases.map(p=>({text:p.text,notes:p.notes,blob:p.blob||null,runs:p.runs||[],warnings:p.warnings||[],accepted:!!p.accepted}))},'draft')}catch(e){}}
+ try{localStorage.setItem(storage,JSON.stringify({name:vocalName,key,minor,character,mode,text:$v('v28Lyrics')?.value||'',phrases:phrases.map(p=>({text:p.text,notes:p.notes,blob:p.blob||null,runs:p.runs||[],warnings:p.warnings||[],accepted:!!p.accepted,view:p.view}))},(k,v)=>k==='blob'?undefined:v))}catch(e){}
+ if(db){try{db.transaction('songs','readwrite').objectStore('songs').put({name:vocalName,key,minor,character,mode,text:$v('v28Lyrics')?.value||'',phrases:phrases.map(p=>({text:p.text,notes:p.notes,blob:p.blob||null,runs:p.runs||[],warnings:p.warnings||[],accepted:!!p.accepted,view:p.view}))},'draft')}catch(e){}}
 }
 function restore(data){
  if(!data)return;
+ vocalName=data.name||'Nouvelle harmonie';
  key=Number.isInteger(data.key)?data.key:0;minor=!!data.minor;character=harmonyFamilies[data.character]?data.character:'Standard';if(harmonyFamilies[character].some(m=>m[0]===data.mode))mode=data.mode;else mode=harmonyFamilies[character][0][0];
  phrases=(data.phrases||[]).map(p=>({...p,notes:p.blob?p.notes:[],buffer:null,url:null}));
  if($v('v28Lyrics'))$v('v28Lyrics').value=data.text||'';
@@ -909,6 +946,7 @@ function shifted(input,notes,start=0,end=input.duration){
  // Pitch-synchronous overlap-add: retain the recorded voice and place
  // its original glottal pulses at the period of the diatonic target note.
  for(const n of notes){
+  if(!n)continue;
   const target=harmony(n.midi);if(target===null)continue;
   const srcPeriod=sr/(440*2**((n.midi-69)/12)),dstPeriod=sr/(440*2**((target-69)/12));
   const lo=Math.max(0,Math.floor((n.start-start)*sr)),hi=Math.min(len,Math.ceil((n.end-start)*sr));
@@ -1003,8 +1041,8 @@ function renderList(){
    const detail=el('div','v28-detail'),syll=syllables(p.text);
    detail.append(el('p','v28-message',syll.length+' syllabes · '+syll.join(' · ')));
    const actions=el('div','v28-actions');
+   const del=btn('Supprimer',()=>{if(recording||busy)return;if(!confirm('Supprimer cette phrase et son enregistrement ?'))return;stopAudio();phrases.splice(i,1);active=-1;$v('v28Lyrics').value=phrases.map(x=>x.text).join('\n');persist();renderList()},'v31-delete');del.setAttribute('aria-label','Supprimer '+p.text);del.disabled=recording||busy;actions.append(del);
    const rec=btn(recording?'■ Arrêter':busy?'Analyse en cours…':'● Rechanter / enregistrer',()=>recording?stopRecording():startRecording(i));rec.disabled=busy||(recording&&i!==active);actions.append(rec);
-   const hear=btn('▶ Harmonie entière',()=>play(p,'harmony'));hear.disabled=!p.blob||p.notes?.length!==syll.length||p.notes.some(n=>!n||harmony(n.midi)===null);actions.append(hear);
    detail.append(actions,el('div','v28-message',''));detail.lastChild.id='v28Message';
    if(p.blob){
     const warnings=p.warnings||[];
@@ -1015,11 +1053,19 @@ function renderList(){
      opts.append(btn('Passer à la phrase suivante',()=>{p.accepted=true;active=i+1<phrases.length?i+1:-1;persist();renderList()}));
      detail.append(opts);
     }
-    const row=el('div','v28-syllables');
+    const intervals=(p.notes||[]).filter(n=>n&&harmony(n.midi)!==null).map(n=>harmony(n.midi)-n.midi);
+    const hv=intervals.length&&intervals.every(x=>x<0)?'low':intervals.length&&intervals.every(x=>x>0)?'high':'same';
+    const view=p.view==='lead'?'lead':hv;
+    const tabs=el('div','v31-tabs');
+    for(const [name,val] of [['Lead','lead'],['Harmonie',hv]]){const t=btn(name,()=>{p.view=val;persist();renderList()},'v31-tab '+val+(view===val?' selected':''));t.setAttribute('aria-pressed',String(view===val));tabs.append(t)}
+    detail.append(tabs,el('div','v31-label '+view,view==='lead'?'LEAD · Notes détectées dans ta voix':view==='low'?'HARMONIE GRAVE':view==='high'?'HARMONIE AIGUË':'HARMONIE'));
+    const hear=btn(view==='lead'?'▶ Écouter le lead entier':'▶ Écouter l’harmonie entière',()=>play(p,view==='lead'?'lead':'harmony'),'v31-listen '+view);hear.disabled=!p.blob||(view!=='lead'&&(p.notes?.length!==syll.length||p.notes.some(n=>!n||harmony(n.midi)===null)));detail.append(hear);
+    const row=el('div','v28-syllables v31-row '+view);
     syll.forEach((sy,j)=>{
-     const n=p.notes?.[j]||null,h=n?harmony(n.midi):null,cell=el('div','v28-syll');
-     cell.append(el('span','',sy));
-     const b=btn(h===null?'—':noteName(h),()=>play(p,'harmony',j));b.disabled=h===null;b.title='Écouter cette syllabe avec ta voix';cell.append(b);
+     const n=p.notes?.[j]||null,h=n?harmony(n.midi):null,cell=el('div','v28-syll v31-cell '+view);
+     cell.append(el('span','v31-word',sy));
+     const midi=view==='lead'?n?.midi:h;const b=btn(midi==null?'—':noteName(midi),()=>play(p,view==='lead'?'lead':'harmony',j),'v31-note');b.disabled=midi==null;b.title=view==='lead'?'Écouter la syllabe originale':'Écouter la syllabe harmonisée';cell.append(b);
+     if(view==='lead'){
      const select=el('select');select.setAttribute('aria-label','Note chantée de '+sy);select.style.maxWidth='72px';select.style.background='#282036';select.style.color='#eee5fa';
      const blank=el('option','','?');blank.value='';select.append(blank);
      const candidates=[...new Set((p.runs||[]).map(r=>r.midi))];
@@ -1033,10 +1079,9 @@ function renderList(){
      };
      cell.append(select);
      if(!n||n.uncertain)cell.append(el('div','v28-note','à vérifier'));
-     row.append(cell);
+     }row.append(cell);
     });
-    detail.append(row,el('p','v28-harmony',modes.find(x=>x[0]===mode)[1]+' · '+syll.map((_,j)=>{const n=p.notes?.[j];return n&&harmony(n.midi)!==null?noteName(harmony(n.midi)):'?'}).join(' → ')));
-    if(p.notes?.some(n=>n&&harmony(n.midi)===null))detail.append(el('p','v28-error','Certaines notes sont hors tonalité. Change la tonalité ou corrige-les manuellement.'));
+    detail.append(row);
    }
    box.append(detail);
   }
@@ -1112,6 +1157,7 @@ renderVocals=function(){
  app.replaceChildren();
  const controls=el('div','v28-top');controls.id='v28Controls';app.append(controls);
  const song=el('section','v28-panel song-vocal');song.append(el('h3','','TA CHANSON'));
+ const nameLabel=el('div','v32-name','Harmonie : '+vocalName);song.append(nameLabel);const saveV=btn('Enregistrer cette harmonie',()=>window.vocalLibrary.saveNamed(),'v32-save');song.append(saveV);
  const details=el('details');details.id='v28Editor';details.open=!phrases.length||recording||busy||recordIndex===-2;
  const summary=el('summary','','Écrire / dicter toutes les paroles');details.append(summary);
  const area=el('textarea','v28-lyrics');area.id='v28Lyrics';area.placeholder='Écris toute ta chanson ici, une phrase par ligne…\nVerse…\nChorus…';area.value=phrases.map(p=>p.text).join('\n');details.append(area);
@@ -1121,8 +1167,19 @@ renderVocals=function(){
  const apply=btn('Afficher les paroles',()=>{applyLyrics();details.open=false});details.append(apply);song.append(details);
  const list=el('div');list.id='v28List';song.append(list);app.append(song);renderControls();renderList();
 };
+
+function vocalSnapshot(){return {name:vocalName,key,minor,character,mode,text:$v('v28Lyrics')?.value||'',phrases:phrases.map(p=>({text:p.text,notes:p.notes,blob:p.blob||null,runs:p.runs||[],warnings:p.warnings||[],accepted:!!p.accepted,view:p.view}))}}
+function vocalDB(action,id,data){return new Promise((resolve,reject)=>{if(!db){reject(Error('Stockage audio indisponible'));return}try{const tx=db.transaction('songs',action==='get'?'readonly':'readwrite');const st=tx.objectStore('songs');const req=action==='get'?st.get(id):action==='put'?st.put(data,id):st.delete(id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.onabort=()=>reject(tx.error)}catch(e){reject(e)}})}
+function saveIndex(){localStorage.setItem('chordflow-vocal-named-index',JSON.stringify(vocalNamesStore))}
+window.vocalLibrary={
+ names:()=>Object.keys(vocalNamesStore).sort((a,b)=>a.localeCompare(b)),
+ fresh:()=>{if(recording||busy)return;vocalName='Nouvelle harmonie';key=0;minor=false;character='Standard';mode='thirdDown';phrases=[];active=-1;renderVocals();persist()},
+ saveNamed:async()=>{if(recording||busy)return;const name=prompt('Nom de cette harmonie :',vocalName==='Nouvelle harmonie'?'':vocalName);if(!name?.trim())return;const n=name.trim();if(vocalNamesStore[n]&&!confirm('Remplacer l’harmonie « '+n+' » ?'))return;const snapshot=vocalSnapshot();snapshot.name=n;try{await vocalDB('put','named:'+n,snapshot);vocalNamesStore[n]=true;saveIndex();vocalName=n;persist();renderVocals();renderSongs()}catch(e){alert('Enregistrement impossible. Vérifie que le stockage local du navigateur est disponible.')}},
+ loadNamed:async n=>{if(recording||busy)return;try{const data=await vocalDB('get','named:'+n);if(!data)throw Error();restore(data);active=-1;renderVocals();persist()}catch(e){alert('Impossible d’ouvrir cette harmonie sur ce navigateur.')}},
+ remove:async n=>{try{await vocalDB('delete','named:'+n);delete vocalNamesStore[n];saveIndex()}catch(e){alert('Suppression impossible.')}}
+};
 try{restore(JSON.parse(localStorage.getItem(storage)||'null'))}catch(e){}
-if('indexedDB'in window){try{const req=indexedDB.open('chordflow-vocals-v28',1);req.onupgradeneeded=()=>req.result.createObjectStore('songs');req.onsuccess=()=>{db=req.result;const get=db.transaction('songs').objectStore('songs').get('draft');get.onsuccess=()=>{if(get.result){restore(get.result);if(instrument==='vocals')renderVocals()}}}}catch(e){}}
+if('indexedDB'in window){try{const req=indexedDB.open('chordflow-vocals-v28',1);req.onupgradeneeded=()=>req.result.createObjectStore('songs');req.onsuccess=()=>{db=req.result;const get=db.transaction('songs').objectStore('songs').get('draft');get.onsuccess=()=>{if(get.result&&vocalName==='Nouvelle harmonie'&&!phrases.length){restore(get.result);if(instrument==='vocals')renderVocals()}}}}catch(e){}}
 if(instrument==='vocals')renderVocals();
 window.chordflowV28={harmony:(n,k,m,modeId)=>{key=k;minor=m;mode=modeId;return harmony(n)},detect,syllables,shifted,modes,alignNotes};
 })();
