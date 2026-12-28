@@ -1,0 +1,185 @@
+<!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><meta name="theme-color" content="#111715"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>Chord Flow</title><style>
+*{box-sizing:border-box}body{margin:0;background:#111715;color:#e0e9e2;font:16px system-ui}main{max-width:560px;margin:auto;padding:20px}h1{font-size:30px;letter-spacing:-2px;margin:0}h1 span{color:#93dbaa}small{color:#8e9e94}h3{font-size:14px;letter-spacing:1px;margin:24px 0 10px}.keys,.cards,.seq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}button{font:inherit;cursor:pointer;border:0;color:inherit;background:#253029;border-radius:10px;padding:13px 3px;touch-action:manipulation}.keys{grid-template-columns:repeat(6,1fr);margin:8px 0}.keys button{padding:9px 0;font-size:13px}.keys .active{background:#dce8df;color:#111715}.cards button{background:#1d3828;color:#93dbaa;font-weight:600;min-height:60px}.cards.out button{background:#3b301b;color:#edcc7d}.cards button:active{filter:brightness(1.7)}.seq button{background:#2b4935;min-height:64px}.seq button:last-child{background:#42351e}.seq{min-height:75px;border:1px dashed #536458;border-radius:12px;padding:8px}.seq.dragover{background:#284735}button:focus-visible{outline:2px solid #93dbaa}.controls{display:flex;gap:8px;margin-top:12px}.controls button{flex:1;padding:12px 4px;font-size:13px}select,input{background:#253029;color:white;border:0;border-radius:8px;padding:10px}label{display:flex;justify-content:space-between;align-items:center;margin-top:20px}p{font-size:12px;color:#8e9e94} .hint{color:#e8c777} footer{padding-bottom:30px}
+
+.key-picker{position:relative;margin:8px 0 12px}.key-families{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.key-family{position:relative;min-width:0}.key-family>button{width:100%;padding:12px 0;font-weight:650;font-size:15px}.key-family.open>button,.key-family:hover>button{background:#385242;color:#dce8df}.key-family:last-child .key-menu{left:auto;right:0}.key-family.selected>button{box-shadow:inset 0 0 0 1px #93dbaa}.key-menu{display:none;position:absolute;z-index:10;top:100%;left:0;padding:5px;background:#1a2921;border:1px solid #536458;border-radius:10px;box-shadow:0 10px 24px #0009;min-width:70px;width:max-content;gap:4px}.key-family.open .key-menu,.key-family:hover .key-menu,.key-family:focus-within .key-menu{display:grid}.key-menu button{padding:10px 7px;font-size:14px;white-space:nowrap}.key-menu button.active{background:#93dbaa;color:#111715}.key-menu button:hover{background:#dce8df;color:#111715}.key-picker{margin-bottom:24px}@media(hover:none){.key-family:hover .key-menu{display:none}.key-family.open .key-menu,.key-family:focus-within .key-menu{display:grid}} 
+
+.header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.songs{position:relative}.songs>button{padding:10px;font-size:13px;border:1px solid #536458}.song-menu{position:absolute;right:0;top:100%;width:180px;max-height:300px;overflow:auto;background:#1a2921;border:1px solid #536458;border-radius:10px;z-index:20;padding:5px}.song-menu[hidden],.custom-menu[hidden]{display:none}.song-menu button{display:block;width:100%;text-align:left;padding:10px}.song-menu button:hover{background:#385242}.song-menu .new{color:#93dbaa}.custom-wrap{position:relative}.cards.out .custom-wrap>button{width:100%;border:1px dashed #edcc7d;background:transparent}.custom-menu{position:absolute;z-index:15;top:100%;right:0;width:min(330px,90vw);background:#1a2921;border:1px solid #536458;border-radius:10px;padding:8px;box-shadow:0 10px 24px #000b}.custom-letters{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.custom-letters button{min-height:36px;font-size:13px}.custom-letters button:hover,.custom-letters button.active{background:#536458}.custom-variants{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}.custom-variants button{min-height:40px;font-size:13px}.custom-variants .chosen{outline:2px solid #edcc7d}.save-dialog{border:1px solid #536458;border-radius:14px;background:#1a2921;color:#e0e9e2;padding:22px;width:min(340px,90vw)}.save-dialog::backdrop{background:#0009}.save-dialog input{width:100%;margin:12px 0}.save-dialog .controls{justify-content:flex-end}.save-dialog .controls button{flex:0 1 110px}.save-dialog #confirmSave{background:#93dbaa;color:#111715}.song-name{font-size:12px;color:#93dbaa;margin:4px 0}
+
+.voicing-wrap{position:relative;min-width:0}.voicing-wrap>button{width:100%;position:relative}.voicing-info{position:absolute;left:4px;bottom:4px;z-index:2;padding:4px!important;font-size:12px;opacity:.7}.voicing-plus{position:absolute;right:5px;bottom:5px;z-index:2;padding:4px!important;cursor:pointer}.shape-pop{position:absolute;z-index:30;top:calc(100% + 4px);left:0;width:310px;max-width:calc(100vw - 32px);padding:10px;background:#1a2921;border:1px solid #536458;border-radius:13px;box-shadow:0 12px 30px #000b;color:#e0e9e2;display:none;touch-action:pan-y}.voicing-wrap:nth-child(4n) .shape-pop{left:auto;right:0}.voicing-wrap.explore .shape-pop{display:block}@media(hover:none){.voicing-wrap:hover .shape-pop{display:none}.voicing-wrap.explore .shape-pop{display:block}}.shape-pop header{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:8px}.shape-strip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;touch-action:pan-x;scrollbar-width:thin}.shape-option{flex:0 0 94px;padding:4px!important;background:#202e25!important;color:#e0e9e2!important;border:1px solid transparent!important;scroll-snap-align:start;min-height:0!important}.shape-option.selected{border-color:#93dbaa!important;background:#2c4935!important}.shape-option small{font-size:10px}.shape-option svg,.seq svg{width:100%;height:auto;display:block}.shape-actions{display:flex;justify-content:space-between;gap:5px;margin-top:8px}.shape-actions button{padding:7px!important;font-size:11px}.shape-empty{font-size:12px;color:#edcc7d}.seq .seq-chord{min-width:0;background:#2b4935;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 3px;position:relative}.seq .seq-chord svg{max-width:95px}.seq .seq-chord small{font-size:10px}.seq .seq-chord:last-child{background:#2b4935}.seq-chord .edit-shape{font-size:11px;color:#93dbaa}.seq .empty-seq{grid-column:1/-1;color:#8e9e94;font-size:12px}.seq{align-items:start}.shape-pop:has(.shape-strip){touch-action:pan-x pan-y}
+</style><main><header class="header"><div><h1>chordflow<span>.</span></h1><p>CREATE BY EAR.</p><div id="currentSong" class="song-name">Nova música</div></div><div class="songs"><button id="songToggle" aria-expanded="false">☰ Músicas ▾</button><div id="songMenu" class="song-menu" hidden></div></div></header><h3>SELECT YOUR KEY</h3><div class="key-picker" id="keyPicker"><div class="key-families" id="families"></div></div><p>Passa o rato ou toca numa letra para escolher maior, menor ou sustenido.</p><h3 id="key">IN KEY</h3><div class="cards" id="basic"></div><h3>MORE COLOR</h3><div class="cards" id="color"></div><h3 class="hint">OUTSIDE KEY</h3><div class="cards out" id="outside"></div><h3>YOUR PROGRESSION</h3><label style="margin-top:0;font-size:12px">Vista da progressão <select id="shapeView"><option value="guitar">Guitarra · diagramas</option><option value="names">Só acordes</option></select></label><div class="seq" id="seq"></div><p id="status">Usa + ou arrasta um acorde para a progressão.</p><p>Toca para ouvir. Usa + para adicionar. Passa o rato, usa o ícone de guitarra ou mantém pressionado para explorar posições. Clique direito na progressão para retirar.</p><div class="controls"><button id="play">▶ Play</button><button id="undo">↶ Desfazer</button><button id="clear">Limpar</button><button id="saveSong">Salvar</button><button id="shareSong">↗ Partilhar</button></div><label>BPM <input id="bpm" type="number" min="40" max="200" value="70"></label><label>Som <select id="sound"><option value="guitar">Guitarra acústica sintetizada</option><option value="sine">Piano suave sintetizado</option><option value="triangle">Timbre quente sintetizado</option></select></label><footer><p>Som de guitarra por síntese física · sem amostras reais.</p></footer><dialog id="saveDialog" class="save-dialog"><form id="saveForm"><strong>Salvar música</strong><input id="songInput" placeholder="Ex.: Música 8" maxlength="80" required><div class="controls"><button type="button" id="cancelSave">Cancelar</button><button id="confirmSave" type="submit">Salvar</button></div></form></dialog><dialog id="shareDialog" class="save-dialog"><strong>Partilhar música</strong><p id="shareInfo">Envia este link para ouvir a progressão.</p><input id="shareLink" readonly><div class="controls"><button id="copyShare">Copiar link</button><button id="nativeShare">Enviar</button><button id="closeShare">Fechar</button></div></dialog></main><script>
+const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];let root=1,minor=true,seq=[],ctx,playing=false,token=0,dragChord=null;const $=s=>document.getElementById(s);
+const patterns={'':[0,4,7],m:[0,3,7],dim:[0,3,6],maj7:[0,4,7,11],m7:[0,3,7,10],m9:[0,3,7,10,14],maj9:[0,4,7,11,14],'7':[0,4,7,10], 'm7b5':[0,3,6,10]};
+function guitar(freq,t,d,level){const sr=ctx.sampleRate,N=Math.max(2,Math.round(sr/freq-.5)),buf=ctx.createBuffer(1,Math.ceil(sr*Math.min(d+0.6,3)),sr),out=buf.getChannelData(0),ring=new Float32Array(N);for(let i=0;i<N;i++)ring[i]=(Math.random()*2-1)*(0.65+0.35*Math.random());let pos=0,prev=0;for(let i=0;i<out.length;i++){let x=ring[pos];out[i]=x;ring[pos]=(x+prev)*.498;prev=x;pos=(pos+1)%N;}const src=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=7500;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+Math.min(d+.5,3));src.buffer=buf;src.connect(f).connect(g).connect(ctx.destination);src.start(t);src.stop(t+Math.min(d+.5,3));}function play(c,d=2){ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();let t=ctx.currentTime,notes=patterns[c.q]||patterns[''];notes.forEach((v,i)=>{let freq=440*2**((48+c.r+v-69)/12);if($('sound').value==='guitar'){guitar(freq,t+i*.025,d,.42/Math.sqrt(notes.length));return;}let o=ctx.createOscillator(),g=ctx.createGain();o.type=$('sound').value;o.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16/notes.length,t+.025);g.gain.exponentialRampToValueAtTime(.025/notes.length,t+d*.8);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.02)})}
+function chord(r,q){return {r:(r+12)%12,q,n:names[(r+12)%12]+q}}
+let openFamily=null, custom=null, customOpen=false, customLetter=0;
+let songs={};let shapePrefs={};try{shapePrefs=JSON.parse(localStorage.getItem('chordflow-shape-prefs')||'{}')}catch(e){}const songsKey='chordflow-songs-v5';try{songs=JSON.parse(localStorage.getItem(songsKey)||'{}')||{}}catch(e){}
+
+const families=[['C',0],['D',2],['E',4],['F',5],['G',7],['A',9],['B',11]];
+function closeMenus(){openFamily=null;document.querySelectorAll('.key-family').forEach(w=>{w.classList.remove('open');w.firstElementChild.setAttribute('aria-expanded','false')})}
+function renderKeys(){const holder=$('families');holder.innerHTML='';families.forEach(([letter,r],i)=>{const w=document.createElement('div');w.className='key-family';if(root===r||((r+1)%12===root&&r!==4&&r!==11))w.classList.add('selected');const trigger=document.createElement('button');trigger.textContent=letter;trigger.setAttribute('aria-label','Tonalidades de '+letter);trigger.setAttribute('aria-expanded','false');const menu=document.createElement('div');menu.className='key-menu';const options=[[r,false],[r,true]];if(r!==4&&r!==11){options.push([r+1,false],[r+1,true])}else{options.push([r+1,false],[r+1,true])}options.forEach(([pitch,m])=>{pitch%=12;const b=document.createElement('button');b.textContent=r===4&&pitch===5?(m?'E#m / Fm':'E# / F'):r===11&&pitch===0?(m?'B#m / Cm':'B# / C'):names[pitch]+(m?'m':'');if(root===pitch&&minor===m)b.className='active';b.setAttribute('aria-label',names[pitch]+(m?' menor':' maior'));b.onclick=e=>{e.stopPropagation();root=pitch;minor=m;closeMenus();render();save()};menu.append(b)});trigger.onclick=e=>{e.stopPropagation();const was=openFamily===i;closeMenus();if(!was){openFamily=i;w.classList.add('open');trigger.setAttribute('aria-expanded','true')}};w.addEventListener('mouseenter',()=>{if(matchMedia('(hover: hover)').matches){closeMenus();openFamily=i;w.classList.add('open');trigger.setAttribute('aria-expanded','true')}});w.addEventListener('mouseleave',()=>{if(matchMedia('(hover: hover)').matches)closeMenus()});w.append(trigger,menu);holder.append(w)})}
+document.addEventListener('pointerdown',e=>{if(!$('keyPicker').contains(e.target))closeMenus()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenus();document.activeElement?.blur()}});
+
+// Standard tuning, MIDI E2 A2 D3 G3 B3 E4.
+const tuning=[40,45,50,55,59,64],shapeCache=new Map();
+const openMajor={0:[[-1,3,2,0,1,0],[0,3,2,0,1,0]],2:[[-1,-1,0,2,3,2],[0,0,0,1,3,2]],4:[[0,2,2,1,0,0],[0,2,3,1,0,0]],5:[[1,3,3,2,1,1],[1,3,4,2,1,1]],7:[[3,2,0,0,0,3],[2,1,0,0,0,3]],9:[[-1,0,2,2,2,0],[0,0,1,2,3,0]],11:[[-1,2,4,4,4,2],[0,1,2,3,4,1]]};
+const openMinor={0:[[-1,3,5,5,4,3],[0,1,3,4,2,1]],2:[[-1,-1,0,2,3,1],[0,0,0,2,3,1]],4:[[0,2,2,0,0,0],[0,2,3,0,0,0]],5:[[1,3,3,1,1,1],[1,3,4,1,1,1]],7:[[3,5,5,3,3,3],[1,3,4,1,1,1]],9:[[-1,0,2,2,1,0],[0,0,2,3,1,0]],11:[[-1,2,4,4,3,2],[0,1,3,4,2,1]]};
+const mod=n=>(n%12+12)%12;
+function assignFingers(frets){
+ const active=frets.map((f,i)=>f>0?i:-1).filter(i=>i>=0);
+ if(!active.length)return frets.map(()=>0);
+ const unique=[...new Set(active.map(i=>frets[i]))].sort((a,b)=>a-b);
+ const used=new Map();
+ function visit(k){
+  if(k===active.length)return true;
+  const i=active[k],f=frets[i],rank=unique.indexOf(f)+1;
+  for(let finger=rank;finger<=4-(unique.length-rank);finger++){
+   const prior=used.get(finger);
+   if(prior&&prior.f!==f)continue;
+   if(prior){let ok=true;for(let j=prior.last+1;j<i;j++)if(frets[j]<f){ok=false;break}if(!ok)continue;}
+   used.set(finger,{f,last:i});
+   if(visit(k+1))return true;
+   if(prior)used.set(finger,prior);else used.delete(finger);
+  }return false;
+ }
+ if(!visit(0))return null;
+ const result=frets.map(()=>0);
+ for(const [finger,{f,last}] of used){
+  // Recover a playable assignment using a second constrained search below.
+ }
+ function recover(k,a){
+  if(k===active.length){const out=frets.map(()=>0);active.forEach((i,j)=>out[i]=a[j]);return out}
+  const i=active[k],f=frets[i],rank=unique.indexOf(f)+1;
+  for(let finger=rank;finger<=4-(unique.length-rank);finger++){
+   let ok=true;for(let j=0;j<k;j++){const h=active[j];if(a[j]===finger){if(frets[h]!==f){ok=false;break}for(let t=h+1;t<i;t++)if(frets[t]<f){ok=false;break}}}if(ok){const r=recover(k+1,[...a,finger]);if(r)return r}
+  }return null;
+ }
+ return recover(0,[]);
+}
+function shapesFor(c){
+ const key=c.r+':'+c.q;if(shapeCache.has(key))return shapeCache.get(key);
+ const intervals=patterns[c.q];if(!intervals)return [];
+ const pcs=new Set(intervals.map(x=>mod(c.r+x))),out=[],seen=new Set();
+ const preferred=[];
+ function seed(f,d){
+  if(seen.has(f.join(',')))return;
+  if(f.some((v,i)=>v>=0&&!pcs.has(mod(tuning[i]+v))))return;
+  const played=new Set(f.map((v,i)=>v>=0?mod(tuning[i]+v):-1));
+  if(![...pcs].every(p=>played.has(p)))return;
+  const low=Math.min(...f.filter(v=>v>0));preferred.push({f,d,low,score:-100+low});seen.add(f.join(','));
+ }
+ const open=(c.q===''?openMajor:c.q==='m'?openMinor:null)?.[c.r];if(open)seed(open[0],open[1]);
+ if(c.q===''||c.q==='m'){
+  const e=mod(c.r-4)||12,a=mod(c.r-9)||12;
+  if(e<=12)seed([e,e+2,e+2,e+(c.q==='m'?0:1),e,e],c.q==='m'?[1,3,4,1,1,1]:[1,3,4,2,1,1]);
+  if(a<=12)seed([-1,a,a+2,a+2,a+(c.q==='m'?1:2),a],c.q==='m'?[0,1,3,4,2,1]:[0,1,3,3,3,1]);
+ }
+ for(let base=1;base<=10;base++){
+  const opts=tuning.map(n=>[-1,...(pcs.has(mod(n))?[0]:[]),...[base,base+1,base+2,base+3].filter(f=>f<=12&&pcs.has(mod(n+f)))]);
+  function walk(i,a,started,ended){
+   if(i===6){
+    const sounding=a.filter(f=>f>=0);if(sounding.length<3||sounding.length>6)return;
+    const played=new Set(a.map((f,j)=>f>=0?mod(tuning[j]+f):-1));if(![...pcs].every(p=>played.has(p)))return;
+    const fingers=assignFingers(a);if(!fingers)return;
+    const key=a.join(',');if(seen.has(key))return;seen.add(key);
+    const pressed=a.filter(f=>f>0),low=pressed.length?Math.min(...pressed):0;
+    const bass=mod(tuning[a.findIndex(f=>f>=0)]+a.find(f=>f>=0))===c.r;
+    const open=a.filter(f=>f===0).length;
+    const score=(bass?0:30)+low*1.6-open*2+(6-sounding.length)*1.5+(a[0]<0?1:0);
+    out.push({f:a.slice(),d:fingers,score,low});return;
+   }
+   for(const f of opts[i]){
+    if(ended&&f>=0)continue;
+    walk(i+1,[...a,f],started||f>=0,ended||(started&&f<0));
+   }
+  }walk(0,[],false,false);
+ }
+ out.sort((a,b)=>a.score-b.score);
+ // Keep different fretboard regions, not dozens of near-identical grips.
+ const chosen=preferred.slice(0,3);for(const x of out){if(chosen.some(y=>Math.abs(y.low-x.low)<2))continue;chosen.push(x);if(chosen.length===6)break}
+ shapeCache.set(key,chosen);return chosen;
+}
+function shapeSvg(shape){
+ if(!shape)return '';
+ const {f,d}=shape,pressed=f.filter(x=>x>0),base=pressed.length?Math.min(...pressed):1,rows=Math.max(4,pressed.length?Math.max(...pressed)-base+1:4);
+ const xs=[18,34,50,66,82,98],y0=24,step=19,parts=[`<svg viewBox="0 0 116 ${y0+rows*step+18}" aria-label="Diagrama de guitarra"><g stroke="currentColor" fill="none">`];
+ xs.forEach(x=>parts.push(`<path d="M${x} ${y0}V${y0+rows*step}"/>`));for(let i=0;i<=rows;i++)parts.push(`<path stroke-width="${i===0&&base===1?3:1}" d="M18 ${y0+i*step}H98"/>`);parts.push('</g>');
+ if(base>1)parts.push(`<text x="2" y="38" fill="currentColor" font-size="10">${base}fr</text>`);
+ f.forEach((v,i)=>{if(v===0)parts.push(`<circle cx="${xs[i]}" cy="13" r="4" fill="none" stroke="currentColor"/>`);if(v<0)parts.push(`<text x="${xs[i]}" y="17" text-anchor="middle" fill="currentColor" font-size="12">×</text>`)});
+ const barres=new Set();
+ for(let finger=1;finger<=4;finger++){const indices=d.map((v,i)=>v===finger?i:-1).filter(i=>i>=0);if(indices.length>1){const a=indices[0],b=indices.at(-1),y=y0+(f[a]-base+.5)*step;parts.push(`<rect x="${xs[a]-5}" y="${y-5}" width="${xs[b]-xs[a]+10}" height="10" rx="5" fill="#93dbaa"/><text x="${(xs[a]+xs[b])/2}" y="${y+3.5}" font-size="10" text-anchor="middle" fill="#111715">${finger}</text>`);barres.add(finger)}}
+ f.forEach((v,i)=>{if(v>0&&!barres.has(d[i])){const y=y0+(v-base+.5)*step;parts.push(`<circle cx="${xs[i]}" cy="${y}" r="6" fill="#93dbaa"/><text x="${xs[i]}" y="${y+3.5}" text-anchor="middle" font-size="10" fill="#111715">${d[i]}</text>`)}});
+ return parts.join('')+'</svg>';
+}
+function getShape(c){const list=shapesFor(c);return list[Number.isInteger(c.shape)&&list[c.shape]?c.shape:(Number.isInteger(shapePrefs[c.n])&&list[shapePrefs[c.n]]?shapePrefs[c.n]:0)]}
+function withShape(c){return {...c,shape:getShape(c)}}
+function addChord(c){seq.push(withShape(c));save();renderSeq();$('status').textContent=c.n+' adicionado.'}
+function playShape(c,index){const sh=shapesFor(c)[index];if(!sh){play(c);return}ctx??=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();const t=ctx.currentTime,notes=sh.f.map((f,i)=>f>=0?tuning[i]+f:null).filter(n=>n!==null);notes.forEach((n,i)=>guitar(440*2**((n-69)/12),t+i*.035,1.8,.4/Math.sqrt(notes.length)))}
+function openExplorer(c,anchor,onSelect){
+ document.querySelectorAll('.voicing-wrap.explore').forEach(w=>{if(w!==anchor)w.classList.remove('explore')});
+ anchor.classList.add('explore');
+ const pop=anchor.querySelector('.shape-pop');if(pop.dataset.ready)return;
+ pop.dataset.ready='1';const list=shapesFor(c);
+ if(!list.length){pop.innerHTML='<div class="shape-empty">Sem digitação validada disponível. O acorde continua a poder ser tocado e adicionado.</div>';return}
+ const head=document.createElement('header');head.innerHTML='<strong>'+c.n+'</strong><span>ESCOLHER POSIÇÃO</span>';
+ const strip=document.createElement('div');strip.className='shape-strip';
+ const buttons=list.map((sh,i)=>{const b=document.createElement('button');b.type='button';b.className='shape-option';b.innerHTML='<small>VAR '+String(i+1).padStart(2,'0')+'</small>'+shapeSvg(sh)+'<small>'+(sh.low===1?'1.º traste':sh.low+'º traste')+'</small>';b.onclick=e=>{e.stopPropagation();shapePrefs[c.n]=i;localStorage.setItem('chordflow-shape-prefs',JSON.stringify(shapePrefs));onSelect?.(i);buttons.forEach((x,j)=>x.classList.toggle('selected',j===i));$('status').textContent=c.n+' · variante '+(i+1)+' selecionada.'};strip.append(b);return b});
+ const current=getShape(c);buttons[current]?.classList.add('selected');
+ const actions=document.createElement('div');actions.className='shape-actions';
+ const listen=document.createElement('button');listen.textContent='▶ Ouvir posição';listen.onclick=e=>{e.stopPropagation();const active=buttons.findIndex(b=>b.classList.contains('selected'));playShape(c,Math.max(0,active))};
+ const close=document.createElement('button');close.textContent='Fechar';close.onclick=e=>{e.stopPropagation();anchor.classList.remove('explore');if(onSelect){pop.dataset.ready='';pop.replaceChildren()}};
+ actions.append(listen,close);pop.append(head,strip,actions);
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.voicing-wrap'))document.querySelectorAll('.voicing-wrap.explore').forEach(w=>w.classList.remove('explore'))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.voicing-wrap.explore').forEach(w=>w.classList.remove('explore'))});
+function render(){renderKeys();
+$('key').textContent='IN KEY · '+names[root]+(minor?' MINOR':' MAJOR');let ds=minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],qs=minor?['m','dim','','m','m','','']:['','m','m','','','m','dim'];
+let basic=ds.map((d,i)=>chord(root+d,qs[i]));let color=basic.filter(c=>c.q==='m'||c.q==='').map(c=>chord(c.r,c.q==='m'?'m7':'maj7'));color.push(chord(root,minor?'m9':'maj9'));
+let outside=minor?[chord(root+7,'7'),chord(root+5,''),chord(root+2,'m7b5')]:[chord(root+5,'m'),chord(root+8,'maj7'),chord(root+10,'')];
+if(custom)outside.push(custom);
+for(const [id,arr] of [['basic',basic],['color',color],['outside',outside]]){$(id).innerHTML='';arr.forEach(c=>{let wrap=document.createElement('div');wrap.className='voicing-wrap';let b=document.createElement('button');b.textContent=c.n;b.draggable=true;b.ondragstart=e=>{dragChord=c;e.dataTransfer.setData('text/plain',JSON.stringify(c))};b.ondragend=()=>{dragChord=null};let start=null,moved=false;b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.target===b){start={x:e.clientX,y:e.clientY};moved=false}});b.addEventListener('pointermove',e=>{if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>12){moved=true;if(e.clientY>start.y+35){addChord(c);start=null;$('status').textContent=c.n+' adicionado'}}});b.addEventListener('pointerup',()=>{setTimeout(()=>{start=null},100)});let plus=document.createElement('span');plus.textContent=' ＋';plus.className='voicing-plus';plus.onclick=e=>{e.stopPropagation();addChord(c)};b.onclick=()=>{if(moved){moved=false;return}play(c)};wrap.append(b);let info=document.createElement('button');info.type='button';info.className='voicing-info';info.textContent='♬';info.title='Ver digitações de guitarra';info.setAttribute('aria-label','Ver digitações de '+c.n);info.onclick=e=>{e.stopPropagation();openExplorer(c,wrap)};wrap.append(info);let pop=document.createElement('div');pop.className='shape-pop';pop.addEventListener('pointerdown',e=>e.stopPropagation());pop.addEventListener('click',e=>e.stopPropagation());wrap.append(pop);let hoverTimer,leaveTimer;wrap.addEventListener('mouseenter',()=>{clearTimeout(leaveTimer);if(matchMedia('(hover: hover)').matches)hoverTimer=setTimeout(()=>openExplorer(c,wrap),180)});wrap.addEventListener('mouseleave',()=>{clearTimeout(hoverTimer);leaveTimer=setTimeout(()=>wrap.classList.remove('explore'),450)});let hold;let long=false;b.addEventListener('pointerdown',e=>{long=false;if(e.pointerType==='touch')hold=setTimeout(()=>{long=true;openExplorer(c,wrap)},500)});b.addEventListener('pointerup',()=>clearTimeout(hold));b.addEventListener('pointercancel',()=>clearTimeout(hold));b.addEventListener('contextmenu',e=>{e.preventDefault();openExplorer(c,wrap)});b.onclick=()=>{if(long){long=false;return}if(moved){moved=false;return}play(c)};$(id).append(wrap)});if(id==='outside')renderCustom()}renderSeq()}
+$('seq').ondragover=e=>{e.preventDefault();$('seq').classList.add('dragover')};$('seq').ondragleave=()=>$('seq').classList.remove('dragover');$('seq').ondrop=e=>{e.preventDefault();$('seq').classList.remove('dragover');try{let c=dragChord||JSON.parse(e.dataTransfer.getData('text/plain'));if(c){addChord(c)}}catch(err){}};function save(){localStorage.setItem('chordflow-v5-draft',JSON.stringify({root,minor,seq,bpm:$('bpm').value,sound:$('sound').value,custom,shapeView:$('shapeView').value}))}
+
+function stopPlay(){if(playing){playing=false;token++;$('play').textContent='▶ Play'}}
+function renderSongs(){const m=$('songMenu');m.replaceChildren();const fresh=document.createElement('button');fresh.className='new';fresh.textContent='＋ Nova música';fresh.onclick=()=>{stopPlay();root=0;minor=false;seq=[];custom=null;$('bpm').value=70;$('currentSong').textContent='Nova música';save();render();toggleSongs(false)};m.append(fresh);Object.keys(songs).forEach(name=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{stopPlay();const s=songs[name];root=s.root;minor=s.minor;seq=Array.isArray(s.seq)?s.seq:[];custom=s.custom||null;$('shapeView').value=s.shapeView||'guitar';$('bpm').value=s.bpm||70;$('sound').value=s.sound||'guitar';$('currentSong').textContent=name+' · edição';save();render();toggleSongs(false);$('status').textContent=name+' carregada. Altera e salva para atualizar.'};m.append(b)})}
+function toggleSongs(open){$('songMenu').hidden=!open;$('songToggle').setAttribute('aria-expanded',String(open))}
+$('songToggle').onclick=()=>toggleSongs($('songMenu').hidden);
+function suggestName(){let i=1;while(Object.hasOwn(songs,'Música '+i))i++;return 'Música '+i}
+$('saveSong').onclick=()=>{const current=$('currentSong').textContent.split(' ·')[0];$('songInput').value=Object.hasOwn(songs,current)?current:suggestName();$('saveDialog').showModal();$('songInput').select()};
+$('cancelSave').onclick=()=>$('saveDialog').close();
+$('saveForm').onsubmit=e=>{e.preventDefault();const name=$('songInput').value.trim();if(!name)return;if(Object.hasOwn(songs,name)&&!confirm('Substituir a versão guardada de “'+name+'”?'))return;songs[name]={root,minor,seq:JSON.parse(JSON.stringify(seq)),custom,shapeView:$('shapeView').value,bpm:$('bpm').value,sound:$('sound').value};try{localStorage.setItem(songsKey,JSON.stringify(songs))}catch(e){$('status').textContent='Não foi possível guardar neste dispositivo.';return}$('currentSong').textContent=name+' · edição';$('status').textContent=name+' guardada neste dispositivo.';renderSongs();$('saveDialog').close()};
+const customFamilies=[['C',0],['D',2],['E',4],['F',5],['G',7],['A',9],['B',11]];
+function renderCustom(){const wrap=document.createElement('div');wrap.className='custom-wrap';const trigger=document.createElement('button');trigger.textContent='＋ Acorde livre';trigger.setAttribute('aria-expanded',String(customOpen));const menu=document.createElement('div');menu.className='custom-menu';menu.hidden=!customOpen;const letters=document.createElement('div');letters.className='custom-letters';const variants=document.createElement('div');variants.className='custom-variants';function showVariants(){letters.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===customLetter));variants.replaceChildren();const [letter,r]=customFamilies[customLetter];for(const offset of [0,1]){for(const q of ['', 'm','dim','7','maj7','m7','m7b5']){const c=chord(r+offset,q);const b=document.createElement('button');b.textContent=c.n;b.title='Tocar '+c.n;b.onclick=e=>{e.stopPropagation();custom=c;customOpen=false;play(c);save();render();$('status').textContent=c.n+' escolhido: toca ou arrasta para adicionar.'};variants.append(b)}}}customFamilies.forEach(([l],i)=>{const b=document.createElement('button');b.textContent=l;b.onclick=e=>{e.stopPropagation();customLetter=i;showVariants()};b.onmouseenter=()=>{if(matchMedia('(hover: hover)').matches){customLetter=i;showVariants()}};letters.append(b)});showVariants();trigger.onclick=e=>{e.stopPropagation();customOpen=!customOpen;render()};trigger.onmouseenter=()=>{if(matchMedia('(hover: hover)').matches&&!customOpen){customOpen=true;render()}};menu.append(letters,variants);wrap.append(trigger,menu);$('outside').append(wrap)}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.custom-wrap')&&customOpen){customOpen=false;render()}if(!e.target.closest('.songs'))toggleSongs(false)});
+
+function renderSeq(){
+ const holder=$('seq');holder.innerHTML='';
+ if(!seq.length){holder.innerHTML='<span class="empty-seq">Adiciona acordes à tua progressão.</span>';return}
+ seq.forEach((c,i)=>{
+  const wrap=document.createElement('div');wrap.className='voicing-wrap';
+  const b=document.createElement('button');b.className='seq-chord';b.type='button';
+  const list=shapesFor(c),idx=getShape(c),sh=list[idx];
+  b.innerHTML='<strong>'+c.n+'</strong>'+($('shapeView').value==='guitar'&&sh?shapeSvg(sh)+'<small>VAR '+String(idx+1).padStart(2,'0')+' · '+sh.low+'fr</small>':'')+'<span class="edit-shape">↔ Posição</span>';
+  let timer,removed=false,long=false;
+  b.addEventListener('pointerdown',e=>{if(e.target.closest('.edit-shape'))return;removed=false;long=false;timer=setTimeout(()=>{long=true;openExplorer(c,wrap)},650)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(timer)));
+  b.onclick=e=>{if(e.target.closest('.edit-shape')){e.stopPropagation();openExplorer(c,wrap,j=>{seq[i]={...c,shape:j};save();renderSeq()});return}if(!removed&&!long)play(c)};
+  b.oncontextmenu=e=>{e.preventDefault();seq.splice(i,1);save();renderSeq()};
+  wrap.append(b);const pop=document.createElement('div');pop.className='shape-pop';wrap.append(pop);holder.append(wrap);
+ })
+}
+$('shapeView').onchange=renderSeq;
+$('play').onclick=async()=>{if(playing){playing=false;token++;$('play').textContent='▶ Play';return}if(!seq.length)return;playing=true;let k=++token;$('play').textContent='■ Stop';while(playing&&k===token){for(const c of seq){if(!playing||k!==token)break;let ms=240000/Math.max(40,Math.min(200,+$('bpm').value||70));play(c,ms/1000);await new Promise(r=>setTimeout(r,ms))}}};
+$('undo').onclick=()=>{seq.pop();save();renderSeq()};$('clear').onclick=()=>{seq=[];save();renderSeq()};$('bpm').onchange=save;$('sound').onchange=save;try{let s=JSON.parse(localStorage.getItem('chordflow-v5-draft')||localStorage.getItem('chordflow-v1'));if(s){root=s.root;minor=s.minor;seq=s.seq||[];custom=s.custom||null;$('shapeView').value=s.shapeView||'guitar';$('bpm').value=s.bpm||70;$('sound').value=s.sound||'guitar'}}catch(e){}render();renderSongs();
+const shareVersion=1;
+function shareState(){return {v:shareVersion,name:$('currentSong').textContent.split(' ·')[0],root,minor,seq:seq.map(c=>({r:c.r,q:c.q,shape:getShape(c)})),bpm:Number($('bpm').value),sound:$('sound').value}}
+function encodeShare(obj){const bytes=new TextEncoder().encode(JSON.stringify(obj));let bin='';for(const b of bytes)bin+=String.fromCharCode(b);return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function decodeShare(raw){if(raw.length>16000)throw Error('Link demasiado grande');const b64=raw.replace(/-/g,'+').replace(/_/g,'/');const bin=atob(b64);return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))}
+function validShare(x){return x&&x.v===1&&typeof x.name==='string'&&x.name.length<=80&&Number.isInteger(x.root)&&x.root>=0&&x.root<12&&typeof x.minor==='boolean'&&Array.isArray(x.seq)&&x.seq.length<=150&&x.seq.every(c=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<12&&typeof c.q==='string'&&Object.hasOwn(patterns,c.q))&&Number.isFinite(x.bpm)&&x.bpm>=40&&x.bpm<=200&&['guitar','sine','triangle'].includes(x.sound)}
+$('shareSong').onclick=()=>{const state=shareState();if(!state.seq.length){$('status').textContent='Adiciona pelo menos um acorde antes de partilhar.';return}const url=new URL(location.href);url.hash='song='+encodeShare(state);$('shareLink').value=url.href;$('shareInfo').textContent='Qualquer pessoa com este link pode ver e ouvir esta versão. Não é uma ligação automática a futuras alterações.';$('shareDialog').showModal()};
+$('copyShare').onclick=async()=>{try{await navigator.clipboard.writeText($('shareLink').value);$('shareInfo').textContent='Link copiado! Podes enviar por WhatsApp.'}catch(e){$('shareLink').select();$('shareInfo').textContent='Seleciona o endereço e copia manualmente.'}};
+$('nativeShare').onclick=async()=>{try{if(navigator.share){await navigator.share({title:$('currentSong').textContent,url:$('shareLink').value})}else{window.open('https://wa.me/?text='+encodeURIComponent($('shareLink').value),'_blank','noopener')}}catch(e){}};
+$('closeShare').onclick=()=>$('shareDialog').close();
+function loadShared(){if(!location.hash.startsWith('#song='))return;try{const x=decodeShare(location.hash.slice(6));if(!validShare(x))throw Error('Formato inválido');root=x.root;minor=x.minor;seq=x.seq.map(c=>({...chord(c.r,c.q),...(Number.isInteger(c.shape)&&c.shape>=0&&c.shape<6?{shape:c.shape}:{})}));custom=null;$('bpm').value=x.bpm;$('sound').value=x.sound;$('currentSong').textContent=x.name+' · partilhada';render();$('status').textContent='Progressão partilhada carregada. Carrega em Play para ouvir.'}catch(e){$('status').textContent='Não foi possível abrir esta progressão partilhada.'}}
+loadShared();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script></html>
