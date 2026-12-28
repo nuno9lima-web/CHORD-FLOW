@@ -230,6 +230,17 @@ body.vocals-mode{--lime:#b9a5ff;background:radial-gradient(ellipse at 50% 0%,#30
 .vocal-lane{border-radius:8px;background:#2c253b;padding:8px 5px;text-align:center;font-size:11px}
 .vocal-lane b{display:block;color:#e0d1ff;font-size:14px}
 .vocal-result{font-size:12px;color:#c5b4ff;min-height:18px;margin-top:8px}
+
+/* Vocal recorder */
+.rec-actions{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.rec-live{font-size:13px;color:#d9cbff;min-height:22px}
+.rec-table{width:100%;border-collapse:collapse;font-size:12px}
+.rec-table th,.rec-table td{text-align:left;padding:7px 4px;border-bottom:1px solid #3c344b;vertical-align:middle}
+.rec-table input{width:100%;min-width:42px;background:#242031;color:#eee5ff;border:1px solid #514568;border-radius:5px;padding:5px;font-size:12px}
+.rec-table button{padding:5px;font-size:11px}
+.rec-muted{font-size:11px;color:#b1a9bd}
+.rec-audio{width:100%;height:34px;margin:6px 0}
+.rec-lyrics{width:100%;box-sizing:border-box;background:#242031;color:#eee5ff;border:1px solid #514568;border-radius:7px;padding:8px;font:inherit;font-size:13px}
 </style><main><header class="header"><div><h1>chordflow<span>.</span></h1><p>CREATE BY EAR.</p><div id="currentSong" class="song-name">Nova música</div></div><div class="songs"><button id="songToggle" aria-expanded="false">☰ Músicas ▾</button><div id="songMenu" class="song-menu" hidden></div></div></header><nav class="instrument-switch" aria-label="Instrumento"><button id="modeGuitar" type="button" aria-pressed="true">♬ Guitarra</button><button id="modePiano" type="button" aria-pressed="false">▥ Piano</button><button id="modeVocals" type="button" aria-pressed="false">◉ Vocals</button></nav><section id="vocalApp" hidden aria-label="Vocal harmony"></section><section id="capoPanel" hidden><div class="capo-head"><span>CAPO DA GUITARRA</span><strong id="capoLabel">Sem capo</strong></div><div id="capoButtons" class="capo-buttons"></div><small>Formas de guitarra → notas reais no piano</small></section><h3>SELECT YOUR KEY</h3><div class="key-picker" id="keyPicker"><div class="key-families" id="families"></div></div><p>Passa o rato ou toca numa letra para escolher maior, menor ou sustenido.</p><h3 id="key">IN KEY</h3><div class="cards" id="basic"></div><h3>MORE COLOR</h3><div class="cards" id="color"></div><h3 class="hint">OUTSIDE KEY</h3><div class="cards out" id="outside"></div><p class="degree-legend">I – vii° · Graus harmónicos da tonalidade</p><section class="character-panel" aria-labelledby="characterTitle"><h3 id="characterTitle">CHARACTER · Guia harmónico</h3><div class="character-options" id="characterOptions"></div><div class="character-degrees" id="characterDegrees"></div><div id="characterAnalysis" class="character-analysis" aria-live="polite"></div></section><h3 id="progressionTitle">YOUR PROGRESSION</h3><label style="margin-top:0;font-size:12px">Vista da progressão <select id="shapeView"><option value="guitar">Guitarra · diagramas</option><option value="names">Só acordes</option></select></label><div class="seq" id="seq"></div><p id="status">Usa + ou arrasta um acorde para a progressão.</p><p>Toca para ouvir. Usa + para adicionar. Passa o rato, usa o ícone de guitarra ou mantém pressionado para explorar posições. Clique direito na progressão para retirar.</p><div class="controls"><button id="play">▶ Play</button><button id="undo">↶ Desfazer</button><button id="clear">Limpar</button><button id="saveSong">Salvar</button><button id="shareSong">↗ Partilhar</button></div><div class="transport-extra"><button id="loopToggle" type="button" aria-pressed="true">↻ Loop ON</button><label>Duração <select id="bars"><option value="1">1 compasso</option><option value="2">2 compassos</option><option value="4">4 compassos</option></select></label><span id="beatDisplay" aria-live="polite"></span></div><label>BPM <input id="bpm" type="number" min="40" max="200" value="70"></label><label>Som <select id="sound"><option value="guitar">Guitarra acústica sintetizada</option><option value="sine">Piano suave sintetizado</option><option value="triangle">Timbre quente sintetizado</option></select></label><footer><p>Som de guitarra por síntese física · sem amostras reais.</p></footer><dialog id="saveDialog" class="save-dialog"><form id="saveForm"><strong>Salvar música</strong><input id="songInput" placeholder="Ex.: Música 8" maxlength="80" required><div class="controls"><button type="button" id="cancelSave">Cancelar</button><button id="confirmSave" type="submit">Salvar</button></div></form></dialog><dialog id="shareDialog" class="save-dialog"><strong>Partilhar música</strong><p id="shareInfo">Envia este link para ouvir a progressão.</p><input id="shareLink" readonly><div class="controls"><button id="copyShare">Copiar link</button><button id="nativeShare">Enviar</button><button id="closeShare">Fechar</button></div></dialog></main><script>
 const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];let root=1,minor=true,seq=[],ctx,playing=false,token=0,dragChord=null;const $=s=>document.getElementById(s);
 // Recover legacy section-based songs as one continuous progression.
@@ -378,8 +389,88 @@ function vocalAdd(n){if(vocalNotes.length>=32)return;vocalNotes.push(n);renderVo
 function vocalUndo(){vocalNotes.pop();renderVocals()}
 function vocalClear(){vocalNotes=[];renderVocals()}
 function vocalAudition(notes){ctx??=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();const t=ctx.currentTime;notes.forEach((n,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12/Math.sqrt(notes.length),t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+.8);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.82)})}
+
+let recStream=null,recMedia=null,recRecognition=null,recChunks=[],recURL=null,recStart=0,recTimer=null,recNotes=[],recWords=[],recTranscript='',recAudioBuffer=null,recBusy=false;
+const recorderPanel=document.createElement('section');recorderPanel.className='vocal-panel';
+recorderPanel.innerHTML=`<h3>🎙 VOCAL RECORDER · Notes & paroles</h3>
+<p>Chante une phrase a cappella. L'app détecte les notes, propose des harmonies selon la tonalité et associe les paroles aux moments chantés.</p>
+<div class="rec-actions"><button id="recStart" type="button">● Enregistrer</button><button id="recStop" type="button" disabled>■ Stop</button><button id="recWordsToggle" type="button" aria-pressed="true">Paroles : ON</button></div>
+<label class="rec-muted">Langue des paroles <select id="recLang"><option value="fr-FR">Français</option><option value="pt-PT">Português</option><option value="en-US">English</option></select></label>
+<div id="recLive" class="rec-live" aria-live="polite">Prêt à chanter.</div><audio id="recPlayback" class="rec-audio" controls hidden></audio>
+<div id="recTranscript" class="rec-muted"></div>
+<label class="rec-muted">Corriger ou saisir les paroles</label><textarea id="recLyrics" class="rec-lyrics" rows="2" placeholder="Écris ici les paroles si la transcription ne fonctionne pas."></textarea>
+<div class="rec-actions"><button id="recAlign" type="button">Associer les mots aux notes</button></div>
+<div id="recTimeline"></div><p class="rec-muted">Prototype : une voix seule, sans musique. La transcription automatique dépend du navigateur et peut être imprécise en chantant. Les temps des mots sont des estimations modifiables. Rien n'est envoyé par cette application ; la reconnaissance vocale du navigateur peut utiliser son propre service.</p>`;
+function recStatus(t){recorderPanel.querySelector('#recLive').textContent=t}
+function recPitch(a,sr){
+ let rms=0;for(let i=0;i<a.length;i++)rms+=a[i]*a[i];if(Math.sqrt(rms/a.length)<.012)return null;
+ const lo=Math.floor(sr/1100),hi=Math.min(Math.floor(sr/65),a.length-2);let best=0,bestLag=0;const scores=[];
+ for(let lag=lo;lag<=hi;lag++){let xy=0,xx=0,yy=0;for(let i=0;i<a.length-lag;i++){xy+=a[i]*a[i+lag];xx+=a[i]*a[i];yy+=a[i+lag]*a[i+lag]}let c=xy/Math.sqrt(xx*yy||1);scores[lag]=c;if(c>best){best=c;bestLag=lag}}
+ if(best<.8)return null;
+ // Prefer the first strong local peak to avoid octave-down errors.
+ let lag=bestLag;for(let k=lo+1;k<hi;k++){if(scores[k]>=.9*best&&scores[k]>scores[k-1]&&scores[k]>=scores[k+1]){lag=k;break}}
+ const left=scores[lag-1]||0,mid=scores[lag],right=scores[lag+1]||0,den=left-2*mid+right;const refined=lag+(den?Math.max(-.5,Math.min(.5,.5*(left-right)/den)):0);
+ const hz=sr/refined,midi=Math.round(69+12*Math.log2(hz/440));return midi>=36&&midi<=96?{midi,hz,confidence:mid}:null;
+}
+function recAnalyze(buf){
+ const sr=buf.sampleRate,win=2048,hop=Math.round(sr*.04),a=buf.getChannelData(0),frames=[];
+ for(let i=0;i+win<=a.length;i+=hop){const p=recPitch(a.subarray(i,i+win),sr);frames.push(p?{...p,t:(i+win/2)/sr}:null)}
+ // Median filter isolated pitch jumps; retain stable runs of at least 3 frames.
+ const clean=frames.map((p,i)=>{if(!p)return null;const nearby=frames.slice(Math.max(0,i-1),i+2).filter(Boolean).map(x=>x.midi).sort((a,b)=>a-b);return {...p,midi:nearby[Math.floor(nearby.length/2)]}});
+ const runs=[];let run=null;
+ clean.forEach((p,i)=>{if(!p){if(run){runs.push(run);run=null}return}if(!run||run.midi!==p.midi){if(run)runs.push(run);run={midi:p.midi,start:Math.max(0,p.t-.02),end:p.t+.02,count:1}}else{run.end=p.t+.02;run.count++}});
+ if(run)runs.push(run);
+ return runs.filter(r=>r.count>=3);
+}
+function recHarmony(n){const style=vocalStyles.find(x=>x.id===vocalMood)||vocalStyles[0];return style.intervals.map(k=>vmove(n,k))}
+function recAutoWords(){
+ const words=recorderPanel.querySelector('#recLyrics').value.trim().split(/\\s+/).filter(Boolean);if(!words.length||!recNotes.length){recWords=[];return}
+ // Default: map words over detected notes, not recording silence; editable below.
+ recWords=words.map((word,i)=>{const a=Math.floor(i*recNotes.length/words.length),b=Math.max(a,Math.floor((i+1)*recNotes.length/words.length)-1);return {word,start:recNotes[a].start,end:recNotes[b].end}});
+}
+function recDraw(){
+ const host=recorderPanel.querySelector('#recTimeline');host.replaceChildren();
+ if(!recNotes.length){host.textContent='Aucune note stable détectée pour le moment.';return}
+ const table=document.createElement('table');table.className='rec-table';table.innerHTML='<thead><tr><th>Temps</th><th>Mot</th><th>Note chantée</th><th>Harmonie</th><th>Écoute</th></tr></thead>';const body=document.createElement('tbody');
+ recNotes.forEach((n,i)=>{const tr=document.createElement('tr');const time=document.createElement('td');time.textContent=n.start.toFixed(2)+'s';time.title='Cliquer pour écouter à partir de cette note';time.style.cursor='pointer';time.onclick=()=>{const audio=recorderPanel.querySelector('#recPlayback');audio.currentTime=n.start;audio.play().catch(()=>{})};
+ const word=document.createElement('td');const matching=recWords.filter(w=>n.start<w.end&&n.end>w.start);word.textContent=matching.map(w=>w.word).join(' ')||'—';
+ const lead=document.createElement('td');lead.textContent=vname(n.midi);const harmony=document.createElement('td');harmony.textContent=recHarmony(n.midi).map(vname).join(' / ');
+ const listen=document.createElement('td');const btn=document.createElement('button');btn.textContent='▶';btn.title='Écouter la note et ses harmonies';btn.onclick=()=>vocalAudition([n.midi,...recHarmony(n.midi)]);listen.append(btn);tr.append(time,word,lead,harmony,listen);body.append(tr)});
+ table.append(body);host.append(table);
+ if(recWords.length){const edit=document.createElement('div');edit.className='rec-muted';edit.textContent='Ajuster le début et la fin de chaque mot (secondes) :';host.append(edit);
+ recWords.forEach(w=>{const row=document.createElement('div');row.className='rec-actions';const label=document.createElement('span');label.textContent=w.word;label.style.minWidth='70px';row.append(label);['start','end'].forEach(k=>{const input=document.createElement('input');input.type='number';input.step='.01';input.min='0';input.value=w[k].toFixed(2);input.setAttribute('aria-label',w.word+' '+k);input.style.width='75px';input.onchange=()=>{const value=Number(input.value);if(Number.isFinite(value)&&value>=0)w[k]=value;recDraw()};row.append(input)});host.append(row)})}
+}
+recorderPanel.querySelector('#recWordsToggle').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',String(on));e.currentTarget.textContent='Paroles : '+(on?'ON':'OFF')};
+recorderPanel.querySelector('#recAlign').onclick=()=>{recAutoWords();recDraw()};
+recorderPanel.querySelector('#recStart').onclick=async()=>{
+ if(recBusy)return;recBusy=true;
+ try{
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('Micro indisponible. Ouvre le site en HTTPS et autorise le microphone.');
+  recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  recChunks=[];recNotes=[];recWords=[];recTranscript='';recorderPanel.querySelector('#recLyrics').value='';recorderPanel.querySelector('#recTimeline').replaceChildren();recorderPanel.querySelector('#recPlayback').hidden=true;
+  recMedia=new MediaRecorder(recStream);recMedia.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};
+  recStart=performance.now();recMedia.start();
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR&&recorderPanel.querySelector('#recWordsToggle').getAttribute('aria-pressed')==='true'){
+   try{recRecognition=new SR();recRecognition.lang=recorderPanel.querySelector('#recLang').value;recRecognition.continuous=true;recRecognition.interimResults=true;
+    recRecognition.onresult=e=>{let text='';for(let i=0;i<e.results.length;i++)text+=e.results[i][0].transcript+' ';recTranscript=text.trim();recorderPanel.querySelector('#recTranscript').textContent='Transcription estimée : '+recTranscript;recorderPanel.querySelector('#recLyrics').value=recTranscript};
+    recRecognition.onerror=e=>{recorderPanel.querySelector('#recTranscript').textContent='Transcription indisponible ('+e.error+'). Tu peux saisir les paroles manuellement.'};recRecognition.start()
+   }catch(e){recRecognition=null}
+  }else recorderPanel.querySelector('#recTranscript').textContent='Transcription automatique non disponible ou désactivée. Saisie manuelle possible.';
+  recStatus('● Enregistrement… chante maintenant.');recorderPanel.querySelector('#recStart').disabled=true;recorderPanel.querySelector('#recStop').disabled=false;
+  recTimer=setInterval(()=>recStatus('● Enregistrement · '+((performance.now()-recStart)/1000).toFixed(1)+' s'),150);
+ }catch(e){recStatus(e.message);recStream?.getTracks().forEach(t=>t.stop());recStream=null;recBusy=false}
+};
+recorderPanel.querySelector('#recStop').onclick=()=>{
+ if(!recMedia||recMedia.state==='inactive')return;
+ clearInterval(recTimer);recRecognition?.stop();recRecognition=null;recStatus('Analyse des notes…');recorderPanel.querySelector('#recStop').disabled=true;
+ recMedia.onstop=async()=>{try{const blob=new Blob(recChunks,{type:recMedia.mimeType});if(recURL)URL.revokeObjectURL(recURL);recURL=URL.createObjectURL(blob);const player=recorderPanel.querySelector('#recPlayback');player.src=recURL;player.hidden=false;
+ const ac=new(window.AudioContext||window.webkitAudioContext)();recAudioBuffer=await ac.decodeAudioData(await blob.arrayBuffer());recNotes=recAnalyze(recAudioBuffer);await ac.close();recAutoWords();recDraw();recStatus(recNotes.length+' notes détectées · '+recAudioBuffer.duration.toFixed(1)+' s. Vérifie les mots et les harmonies.');
+ }catch(e){recStatus('Analyse impossible : '+e.message)}finally{recStream?.getTracks().forEach(t=>t.stop());recStream=null;recBusy=false;recorderPanel.querySelector('#recStart').disabled=false}};
+ recMedia.stop();
+};
 function renderVocals(){
- const host=$('vocalApp');host.replaceChildren();
+ const host=$('vocalApp');host.replaceChildren(recorderPanel);if(recNotes.length)recDraw();
  const key=document.createElement('section');key.className='vocal-panel';
  key.innerHTML='<h3>SELECT YOUR VOCAL KEY</h3><div class="vocal-keys"></div><div class="vocal-moods" style="margin-top:8px"><button data-mode="major">Major</button><button data-mode="minor">Minor</button></div><p>Choisis la tonalité réelle de la chanson.</p>';
  vocalNames.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',String(vocalRoot===i));b.onclick=()=>{vocalRoot=i;vocalNotes=[];renderVocals()};key.querySelector('.vocal-keys').append(b)});
