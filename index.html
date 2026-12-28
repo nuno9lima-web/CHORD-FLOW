@@ -838,8 +838,8 @@ function harmony(n){
 function el(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x}
 function btn(text,fn,cls){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
 function persist(){
- try{localStorage.setItem(storage,JSON.stringify({key,minor,character,mode,text:$v('v28Lyrics')?.value||'',phrases:phrases.map(p=>({text:p.text,notes:p.notes,blob:p.blob||null}))},(k,v)=>k==='blob'?undefined:v))}catch(e){}
- if(db){try{db.transaction('songs','readwrite').objectStore('songs').put({key,minor,character,mode,text:$v('v28Lyrics')?.value||'',phrases:phrases.map(p=>({text:p.text,notes:p.notes,blob:p.blob||null}))},'draft')}catch(e){}}
+ try{localStorage.setItem(storage,JSON.stringify({key,minor,character,mode,text:$v('v28Lyrics')?.value||'',phrases:phrases.map(p=>({text:p.text,notes:p.notes,blob:p.blob||null,runs:p.runs||[],warnings:p.warnings||[],accepted:!!p.accepted}))},(k,v)=>k==='blob'?undefined:v))}catch(e){}
+ if(db){try{db.transaction('songs','readwrite').objectStore('songs').put({key,minor,character,mode,text:$v('v28Lyrics')?.value||'',phrases:phrases.map(p=>({text:p.text,notes:p.notes,blob:p.blob||null,runs:p.runs||[],warnings:p.warnings||[],accepted:!!p.accepted}))},'draft')}catch(e){}}
 }
 function restore(data){
  if(!data)return;
@@ -896,7 +896,7 @@ async function decode(blob){const ac=new(window.AudioContext||window.webkitAudio
 async function ensureBuffer(p){if(!p.buffer&&p.blob)p.buffer=await decode(p.blob);return p.buffer}
 function stopAudio(){if(playing){try{playing.stop()}catch(e){}playing=null}}
 function ratioAt(notes,t){
- let n=notes.find(x=>t>=x.start&&t<=x.end);
+ let n=notes.find(x=>x&&t>=x.start&&t<=x.end);
  if(!n)return 1;
  const h=harmony(n.midi);return h===null?1:2**((h-n.midi)/12);
 }
@@ -947,7 +947,7 @@ async function play(p,kind,index=null){
   stopAudio();const input=await ensureBuffer(p);if(!input)return;
   const ac=new(window.AudioContext||window.webkitAudioContext)();await ac.resume();
   let start=0,end=input.duration;
-  if(index!==null){const n=p.notes[index];start=Math.max(0,n.start-.025);end=Math.min(input.duration,n.end+.025)}
+  if(index!==null){const n=p.notes[index];if(!n)return;start=Math.max(0,n.start-.025);end=Math.min(input.duration,n.end+.025)}
   let buffer;
   if(kind==='lead'&&index===null)buffer=input;
   else if(kind==='lead'){
@@ -958,9 +958,41 @@ async function play(p,kind,index=null){
  }catch(e){message('Lecture impossible : '+e.message,true)}
 }
 function message(text,error=false){const m=$v('v28Message')||$v('v29EditorMessage');if(m){m.textContent=text;m.classList.toggle('v28-error',error)}}
+function alignNotes(runs,count,duration){
+ const out=Array(count).fill(null),warnings=[];
+ if(!count)return {notes:out,warnings:['Aucune syllabe reconnue.']};
+ if(!runs.length)return {notes:out,warnings:['Aucune note fiable détectée. Tu peux continuer et choisir les notes manuellement.']};
+ const make=(r,start,end,uncertain=false)=>({...r,start,end,uncertain});
+ if(runs.length>=count){
+  // Partition the ordered pitch runs into exactly one group per syllable.
+  // Duration dominates; short transitions are absorbed by the same syllable.
+  const dp=Array.from({length:count+1},()=>Array(runs.length+1).fill(Infinity));
+  const prev=Array.from({length:count+1},()=>Array(runs.length+1).fill(-1));dp[0][0]=0;
+  const target=runs.reduce((a,r)=>a+r.end-r.start,0)/count;
+  for(let k=1;k<=count;k++)for(let j=k;j<=runs.length;j++)for(let i=k-1;i<j;i++){
+   const group=runs.slice(i,j),dur=group.reduce((a,r)=>a+r.end-r.start,0),dominant=Math.max(...group.map(r=>r.end-r.start));
+   const span=group.at(-1).end-group[0].start,penalty=(span-dominant)*.35+Math.abs(dur-target)*.08;
+   const cost=dp[k-1][i]+penalty;
+   if(cost<dp[k][j]){dp[k][j]=cost;prev[k][j]=i}
+  }
+  let j=runs.length;
+  for(let k=count;k>=1;k--){const i=prev[k][j];if(i<0)break;const group=runs.slice(i,j);const best=group.reduce((a,r)=>r.end-r.start>a.end-a.start?r:a);const sorted=group.slice().sort((a,b)=>(b.end-b.start)-(a.end-a.start));const weak=best.end-best.start<.13||best.confidence<.86||(sorted.length>1&&(sorted[1].end-sorted[1].start)>(best.end-best.start)*.8);out[k-1]=make(best,group[0].start,group.at(-1).end,weak);j=i}
+ }else{
+  // More syllables than reliable runs: preserve the timeline and flag
+  // ambiguous/missing slots instead of fabricating pitches.
+  const first=runs[0].start,last=runs.at(-1).end,step=(last-first)/count;
+  for(let i=0;i<count;i++){
+   const start=first+i*step,end=i===count-1?last:first+(i+1)*step;
+   const candidates=runs.map(r=>({r,overlap:Math.max(0,Math.min(end,r.end)-Math.max(start,r.start))})).filter(x=>x.overlap>0).sort((a,b)=>b.overlap-a.overlap);
+   if(candidates.length&&candidates[0].overlap>=Math.min(.08,step*.45)){const best=candidates[0].r;out[i]=make(best,start,end,true)}
+  }
+ }
+ if(out.some(n=>!n||n.uncertain))warnings.push('Recommencer conseillé : certaines syllabes sont incertaines. Tu peux quand même continuer ou corriger les notes.');
+ return {notes:out,warnings};
+}
 function renderList(){
  const host=$v('v28List');if(!host)return;host.replaceChildren();
- if(!phrases.length){host.append(el('p','v28-message','Écris toute ta chanson ci-dessus, puis valide les paroles.')) ;return}
+ if(!phrases.length){host.append(el('p','v28-message','Écris toute ta chanson ci-dessus, puis valide les paroles.'));return}
  phrases.forEach((p,i)=>{
   const box=el('article','v28-phrase'+(i===active?' open':''));
   const line=el('div','v28-line');
@@ -968,25 +1000,44 @@ function renderList(){
   const lead=btn('▶',()=>play(p,'lead'),'v28-play');lead.title='Écouter la phrase entière avec ta voix';lead.setAttribute('aria-label','Écouter '+p.text);lead.disabled=!p.blob;
   line.append(text,lead);box.append(line);
   if(i===active){
-   const detail=el('div','v28-detail');
-   const syll=syllables(p.text);
-   detail.append(el('p','v28-message',syll.length+' syllabe'+(syll.length===1?'':'s')+' attendue'+(syll.length===1?'':'s')+' · '+syll.join(' · ')));
+   const detail=el('div','v28-detail'),syll=syllables(p.text);
+   detail.append(el('p','v28-message',syll.length+' syllabes · '+syll.join(' · ')));
    const actions=el('div','v28-actions');
-   const rec=btn(recording?'■ Arrêter':busy?'Analyse en cours…':'● Chanter cette phrase au micro',()=>recording?stopRecording():startRecording(i));rec.disabled=busy||(recording&&i!==active);actions.append(rec);
-   const hear=btn('▶ Harmonie entière',()=>play(p,'harmony'));hear.disabled=!p.blob||p.notes.length!==syll.length||p.notes.some(n=>harmony(n.midi)===null);actions.append(hear);
-   detail.append(actions,el('div','v28-message',''));
-   detail.lastChild.id='v28Message';
-   if(p.notes.length===syll.length&&syll.length){
+   const rec=btn(recording?'■ Arrêter':busy?'Analyse en cours…':'● Rechanter / enregistrer',()=>recording?stopRecording():startRecording(i));rec.disabled=busy||(recording&&i!==active);actions.append(rec);
+   const hear=btn('▶ Harmonie entière',()=>play(p,'harmony'));hear.disabled=!p.blob||p.notes?.length!==syll.length||p.notes.some(n=>!n||harmony(n.midi)===null);actions.append(hear);
+   detail.append(actions,el('div','v28-message',''));detail.lastChild.id='v28Message';
+   if(p.blob){
+    const warnings=p.warnings||[];
+    if(warnings.length&&!p.accepted){
+     detail.append(el('p','v28-error',warnings.join(' ')));
+     const opts=el('div','v28-actions');
+     opts.append(btn('Continuer quand même',()=>{p.accepted=true;persist();renderList();message('Tu peux continuer. Les notes incertaines restent visibles et modifiables.')}));
+     opts.append(btn('Passer à la phrase suivante',()=>{p.accepted=true;active=i+1<phrases.length?i+1:-1;persist();renderList()}));
+     detail.append(opts);
+    }
     const row=el('div','v28-syllables');
-    syll.forEach((s,j)=>{
-     const n=p.notes[j],h=harmony(n.midi),cell=el('div','v28-syll');
-     cell.append(el('span','',s));
-     const b=btn(h===null?'—':noteName(h),()=>play(p,'harmony',j));b.disabled=h===null;b.title='Écouter cette syllabe avec ta voix';
-     cell.append(b,el('div','v28-lead',noteName(n.midi)));row.append(cell);
+    syll.forEach((sy,j)=>{
+     const n=p.notes?.[j]||null,h=n?harmony(n.midi):null,cell=el('div','v28-syll');
+     cell.append(el('span','',sy));
+     const b=btn(h===null?'—':noteName(h),()=>play(p,'harmony',j));b.disabled=h===null;b.title='Écouter cette syllabe avec ta voix';cell.append(b);
+     const select=el('select');select.setAttribute('aria-label','Note chantée de '+sy);select.style.maxWidth='72px';select.style.background='#282036';select.style.color='#eee5fa';
+     const blank=el('option','','?');blank.value='';select.append(blank);
+     const candidates=[...new Set((p.runs||[]).map(r=>r.midi))];
+     const manual=[...new Set([...candidates,...Array.from({length:25},(_,k)=>48+k),...(n?[n.midi]:[])])].sort((a,b)=>a-b);
+     manual.forEach(m=>{const o=el('option','',noteName(m));o.value=String(m);select.append(o)});
+     select.value=n?String(n.midi):'';
+     select.onchange=()=>{
+      if(select.value==='')p.notes[j]=null;
+      else {const base=p.notes[j]||p.runs?.[j]||{start:(p.buffer?.duration||1)*j/syll.length,end:(p.buffer?.duration||1)*(j+1)/syll.length,confidence:0};p.notes[j]={...base,midi:Number(select.value),uncertain:false}}
+      p.warnings=p.notes.some(x=>!x||x.uncertain)?['Recommencer conseillé : notes incertaines ou manquantes.']:[];p.accepted=false;persist();renderList();
+     };
+     cell.append(select);
+     if(!n||n.uncertain)cell.append(el('div','v28-note','à vérifier'));
+     row.append(cell);
     });
-    detail.append(row,el('p','v28-harmony',modes.find(x=>x[0]===mode)[1]+' · '+p.notes.map(n=>harmony(n.midi)===null?'hors gamme':noteName(harmony(n.midi))).join(' → ')));
-    if(p.notes.some(n=>harmony(n.midi)===null))detail.append(el('p','v28-error','Cette prise contient une note hors tonalité. Choisis la bonne tonalité ou recommence pour obtenir une tierce strictement diatonique.'));
-   }else if(p.notes.length){detail.append(el('p','v28-error','Le découpage des paroles a changé. Recommence cette phrase pour associer exactement une note par syllabe.'))}
+    detail.append(row,el('p','v28-harmony',modes.find(x=>x[0]===mode)[1]+' · '+syll.map((_,j)=>{const n=p.notes?.[j];return n&&harmony(n.midi)!==null?noteName(harmony(n.midi)):'?'}).join(' → ')));
+    if(p.notes?.some(n=>n&&harmony(n.midi)===null))detail.append(el('p','v28-error','Certaines notes sont hors tonalité. Change la tonalité ou corrige-les manuellement.'));
+   }
    box.append(detail);
   }
   host.append(box);
@@ -1034,10 +1085,12 @@ async function startRecording(i){
     if(!p)throw Error('Phrase introuvable.');
     const syll=syllables(p.text);
     if(!syll.length)throw Error('Aucune syllabe écrite. Vérifie les paroles.');
-    if(notes.length!==syll.length)throw Error('Recommence cette phrase : '+notes.length+' note(s) fiable(s) pour '+syll.length+' syllabe(s). Chante une note distincte par syllabe, sans musique, près du micro.');
-    const off=notes.filter(n=>!scale().includes(pc(n.midi)));
-    if(off.length)throw Error('Recommence ou vérifie la tonalité : '+off.map(n=>noteName(n.midi)).join(', ')+' hors de '+keyNames[key]+(minor?' mineur':' majeur')+'. Aucune note n’a été inventée.');
-    p.notes=notes;p.blob=blob;p.buffer=buffer;persist();renderList();message('✓ '+notes.length+' syllabes reconnues. Ta voix est prête à être écoutée.');
+    const aligned=alignNotes(notes,syll.length,buffer.duration);
+    const off=aligned.notes.filter(n=>n&&!scale().includes(pc(n.midi)));
+    if(off.length)aligned.warnings.push('Notes hors tonalité : '+off.map(n=>noteName(n.midi)).join(', ')+'. Vérifie la tonalité ou corrige-les.');
+    p.notes=aligned.notes;p.runs=notes;p.blob=blob;p.buffer=buffer;p.warnings=aligned.warnings;p.accepted=false;
+    persist();renderList();
+    message(aligned.warnings.length?'Recommencer conseillé, mais tu peux continuer ou corriger les notes.':'✓ '+syll.length+' syllabes associées. La note la plus longue de chaque groupe a été retenue.',!!aligned.warnings.length);
    }catch(e){message(e.message,true)}
    finally{stream?.getTracks().forEach(t=>t.stop());stream=null;media=null;recognition=null;busy=false;const msg=($v('v28Message')||$v('v29EditorMessage'))?.textContent||'',err=($v('v28Message')||$v('v29EditorMessage'))?.classList.contains('v28-error');renderList();message(msg,err)}
   };
@@ -1071,7 +1124,7 @@ renderVocals=function(){
 try{restore(JSON.parse(localStorage.getItem(storage)||'null'))}catch(e){}
 if('indexedDB'in window){try{const req=indexedDB.open('chordflow-vocals-v28',1);req.onupgradeneeded=()=>req.result.createObjectStore('songs');req.onsuccess=()=>{db=req.result;const get=db.transaction('songs').objectStore('songs').get('draft');get.onsuccess=()=>{if(get.result){restore(get.result);if(instrument==='vocals')renderVocals()}}}}catch(e){}}
 if(instrument==='vocals')renderVocals();
-window.chordflowV28={harmony:(n,k,m,modeId)=>{key=k;minor=m;mode=modeId;return harmony(n)},detect,syllables,shifted,modes};
+window.chordflowV28={harmony:(n,k,m,modeId)=>{key=k;minor=m;mode=modeId;return harmony(n)},detect,syllables,shifted,modes,alignNotes};
 })();
 </script>
 </html>
