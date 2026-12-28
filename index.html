@@ -181,6 +181,35 @@ body.piano-mode{--lime:#ffad65;--green:#ffad65;background:radial-gradient(ellips
 .add-sub:hover{border-color:#d8f78d;color:#d8f78d}
 @media(min-width:700px){.row-cards .seq-chord{min-height:210px}}
 @media(max-width:480px){.progress-row{padding:10px 5px 5px;gap:4px}.row-cards{gap:4px}.row-label .row-name{font-size:10px}}
+
+/* v23: optional sections, all inside the original progression frame */
+#seq .progress-row.default-row{border:0;padding:0;margin:0 0 8px;min-height:0}
+#seq .progress-row.named-row{margin:12px 0 8px;padding:13px 10px 10px;border:1px solid #35443d;border-radius:12px}
+#seq .progress-row.named-row.active-row{border-color:#637b5d}
+#seq .row-label{top:-10px}
+#seq .row-delete{font-size:15px;opacity:.65}
+#seq .row-delete:hover{opacity:1;color:#ff9b9b}
+#seq .section-tools{margin-top:8px}
+#seq .section-toggle{margin:0;text-align:center}
+#seq .section-menu{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 0}
+#seq .section-menu[hidden]{display:none}
+#seq .section-menu button{border:1px solid #3d5143;border-radius:8px;background:#1a2921;color:#d4e4d3;padding:7px 10px;font-size:12px;cursor:pointer}
+#seq .section-menu button:hover{border-color:#d8f78d;color:#d8f78d}
+@media(max-width:480px){#seq .progress-row.named-row{padding:13px 5px 5px}}
+
+/* v24 compact translucent section dividers */
+#seq .progress-row.named-row{background:rgba(83,151,108,.045);border:1px solid rgba(126,185,139,.18);border-radius:8px;padding:8px 7px 7px;margin:9px 0 5px}
+#seq .progress-row.named-row.active-row{border-color:rgba(151,205,141,.36)}
+#seq .row-label{top:-7px;left:5px;gap:3px;padding:0 4px;background:#111b16;border-radius:4px}
+#seq .row-label .row-name{font-size:10px;font-weight:600;line-height:13px;color:#a6cba8;padding:0 2px;letter-spacing:.01em}
+#seq .row-delete{font-size:12px;line-height:12px;padding:0 2px;opacity:.38;color:#a6cba8}
+#seq .row-cards{gap:5px}
+#seq .section-tools{margin-top:5px}
+#seq .section-toggle{display:inline-flex;width:auto;min-height:0;padding:4px 8px;margin:0;font-size:10px;line-height:13px;border-radius:6px;border:1px solid rgba(126,185,139,.22);background:rgba(83,151,108,.08);color:#a6cba8;font-weight:500}
+#seq .section-menu{gap:4px;padding-top:5px}
+#seq .section-menu button{padding:4px 7px;font-size:10px;line-height:13px;border-radius:5px;background:rgba(83,151,108,.07);border-color:rgba(126,185,139,.22);color:#b4d2b4}
+#seq .row-empty{padding:5px 0;font-size:10px}
+@media(max-width:480px){#seq .progress-row.named-row{padding:8px 4px 4px}}
 </style><main><header class="header"><div><h1>chordflow<span>.</span></h1><p>CREATE BY EAR.</p><div id="currentSong" class="song-name">Nova música</div></div><div class="songs"><button id="songToggle" aria-expanded="false">☰ Músicas ▾</button><div id="songMenu" class="song-menu" hidden></div></div></header><nav class="instrument-switch" aria-label="Instrumento"><button id="modeGuitar" type="button" aria-pressed="true">♬ Guitarra</button><button id="modePiano" type="button" aria-pressed="false">▥ Piano</button></nav><section id="capoPanel" hidden><div class="capo-head"><span>CAPO DA GUITARRA</span><strong id="capoLabel">Sem capo</strong></div><div id="capoButtons" class="capo-buttons"></div><small>Formas de guitarra → notas reais no piano</small></section><h3>SELECT YOUR KEY</h3><div class="key-picker" id="keyPicker"><div class="key-families" id="families"></div></div><p>Passa o rato ou toca numa letra para escolher maior, menor ou sustenido.</p><h3 id="key">IN KEY</h3><div class="cards" id="basic"></div><h3>MORE COLOR</h3><div class="cards" id="color"></div><h3 class="hint">OUTSIDE KEY</h3><div class="cards out" id="outside"></div><p class="degree-legend">I – vii° · Graus harmónicos da tonalidade</p><section class="character-panel" aria-labelledby="characterTitle"><h3 id="characterTitle">CHARACTER · Guia harmónico</h3><div class="character-options" id="characterOptions"></div><div class="character-degrees" id="characterDegrees"></div><div id="characterAnalysis" class="character-analysis" aria-live="polite"></div></section><h3 id="progressionTitle">YOUR PROGRESSION</h3><label style="margin-top:0;font-size:12px">Vista da progressão <select id="shapeView"><option value="guitar">Guitarra · diagramas</option><option value="names">Só acordes</option></select></label><div class="seq" id="seq"></div><p id="status">Usa + ou arrasta um acorde para a progressão.</p><p>Toca para ouvir. Usa + para adicionar. Passa o rato, usa o ícone de guitarra ou mantém pressionado para explorar posições. Clique direito na progressão para retirar.</p><div class="controls"><button id="play">▶ Play</button><button id="undo">↶ Desfazer</button><button id="clear">Limpar</button><button id="saveSong">Salvar</button><button id="shareSong">↗ Partilhar</button></div><div class="transport-extra"><button id="loopToggle" type="button" aria-pressed="true">↻ Loop ON</button><label>Duração <select id="bars"><option value="1">1 compasso</option><option value="2">2 compassos</option><option value="4">4 compassos</option></select></label><span id="beatDisplay" aria-live="polite"></span></div><label>BPM <input id="bpm" type="number" min="40" max="200" value="70"></label><label>Som <select id="sound"><option value="guitar">Guitarra acústica sintetizada</option><option value="sine">Piano suave sintetizado</option><option value="triangle">Timbre quente sintetizado</option></select></label><footer><p>Som de guitarra por síntese física · sem amostras reais.</p></footer><dialog id="saveDialog" class="save-dialog"><form id="saveForm"><strong>Salvar música</strong><input id="songInput" placeholder="Ex.: Música 8" maxlength="80" required><div class="controls"><button type="button" id="cancelSave">Cancelar</button><button id="confirmSave" type="submit">Salvar</button></div></form></dialog><dialog id="shareDialog" class="save-dialog"><strong>Partilhar música</strong><p id="shareInfo">Envia este link para ouvir a progressão.</p><input id="shareLink" readonly><div class="controls"><button id="copyShare">Copiar link</button><button id="nativeShare">Enviar</button><button id="closeShare">Fechar</button></div></dialog></main><script>
 const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];let root=1,minor=true,seq=[],ctx,playing=false,token=0,dragChord=null;const $=s=>document.getElementById(s);
 // Recover legacy section-based songs as one continuous progression.
@@ -192,23 +221,30 @@ function legacyProgression(data,fallback=[]){
  return Array.isArray(fallback)?fallback:[];
 }
 // Progression groups: each row belongs to a named section.
-let sectionRows=[{id:'row1',name:'Verse',sub:false}],activeRow='row1',rowCounter=1;
+let sectionRows=[{id:'row1',name:'',sub:false}],activeRow='row1',rowCounter=1;
 function copyRows(){return sectionRows.map(x=>({...x}))}
 function normalizeRows(rows){
  if(Array.isArray(rows)&&rows.length){sectionRows=rows.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string').slice(0,40).map(x=>({id:x.id,name:x.name.slice(0,40),sub:!!x.sub}));}
- if(!sectionRows.length)sectionRows=[{id:'row1',name:'Verse',sub:false}];
+ if(!sectionRows.length)sectionRows=[{id:'row1',name:'',sub:false}];
+ if(sectionRows.length===1&&sectionRows[0].id==='row1'&&sectionRows[0].name==='Verse')sectionRows[0].name='';
  rowCounter=sectionRows.reduce((n,x)=>Math.max(n,Number((x.id.match(/row(\\d+)/)||[])[1])||0),0);
  activeRow=sectionRows[0].id;
  seq.forEach(c=>{if(!sectionRows.some(r=>r.id===c.rowId))c.rowId=activeRow});
 }
-function insertSection(sub=false){
- let name=sub?'Sub-progressão':prompt('Nome da secção:','Chorus');
- if(name===null)return;
- name=name.trim().slice(0,40);if(!name)return;
- const row={id:'row'+(++rowCounter),name,sub};
- let at=sectionRows.length;
- if(sub){const k=sectionRows.findIndex(x=>x.id===activeRow);at=k<0?at:k+1;while(at<sectionRows.length&&sectionRows[at].sub)at++;}
- sectionRows.splice(at,0,row);activeRow=row.id;save();renderSeq();
+function insertSection(name){
+ if(sectionRows.length>=40)return;
+ if(!name){name=prompt('Nom de la section :','');if(name===null)return;name=name.trim().slice(0,40);if(!name)return;}
+ const row={id:'row'+(++rowCounter),name,sub:false};
+ sectionRows.push(row);activeRow=row.id;save();renderSeq();
+}
+function removeSection(id){
+ const row=sectionRows.find(r=>r.id===id);if(!row)return;
+ const count=seq.filter(c=>c.rowId===id).length;
+ if(!confirm('Supprimer '+row.name+(count?' et ses '+count+' accord(s)':'')+' ?'))return;
+ seq=seq.filter(c=>c.rowId!==id);sectionRows=sectionRows.filter(r=>r.id!==id);
+ if(!sectionRows.length)sectionRows=[{id:'row1',name:'',sub:false}];
+ if(!sectionRows.some(r=>r.id===activeRow))activeRow=sectionRows[sectionRows.length-1].id;
+ save();renderSeq();
 }
 function selectRow(id){activeRow=id;document.querySelectorAll('.progress-row').forEach(el=>el.classList.toggle('active-row',el.dataset.row===id));}
 const patterns={'':[0,4,7],m:[0,3,7],dim:[0,3,6],maj7:[0,4,7,11],m7:[0,3,7,10],m9:[0,3,7,10,14],maj9:[0,4,7,11,14],'7':[0,4,7,10], 'm7b5':[0,3,6,10]};
@@ -481,13 +517,16 @@ function renderSeq(){
  const holder=$('seq');holder.innerHTML='';
  const targets=new Map();
  sectionRows.forEach(row=>{
-  const box=document.createElement('div');box.className='progress-row'+(row.sub?' sub-row':'')+(row.id===activeRow?' active-row':'');box.dataset.row=row.id;
-  const label=document.createElement('div');label.className='row-label';
-  const plus=document.createElement('button');plus.type='button';plus.textContent='＋';plus.title='Adicionar acorde nesta secção';plus.onclick=e=>{e.stopPropagation();selectRow(row.id);$('status').textContent='Secção ativa: '+row.name+'. Escolhe um acorde acima.'};
-  const name=document.createElement('button');name.type='button';name.className='row-name';name.textContent=row.name;name.title='Duplo clique para renomear';name.ondblclick=()=>{const n=prompt('Nome da secção:',row.name);if(n&&n.trim()){row.name=n.trim().slice(0,40);save();renderSeq()}};
-  label.append(plus,name);box.append(label);
+  const box=document.createElement('div');box.className='progress-row'+(row.name?' named-row':' default-row')+(row.id===activeRow?' active-row':'');box.dataset.row=row.id;
+  if(row.name){
+   const label=document.createElement('div');label.className='row-label';
+   
+   const name=document.createElement('button');name.type='button';name.className='row-name';name.textContent=row.name;name.title='Double-clic pour renommer';name.ondblclick=()=>{const n=prompt('Nom de la section :',row.name);if(n&&n.trim()){row.name=n.trim().slice(0,40);save();renderSeq()}};
+   const del=document.createElement('button');del.type='button';del.className='row-delete';del.textContent='×';del.title='Supprimer cette section';del.onclick=e=>{e.stopPropagation();removeSection(row.id)};
+   label.append(name,del);box.append(label);
+  }
   const cards=document.createElement('div');cards.className='row-cards';box.append(cards);targets.set(row.id,cards);
-  if(!seq.some(c=>c.rowId===row.id)){const empty=document.createElement('span');empty.className='row-empty';empty.textContent='Escolhe um acorde acima para preencher.';cards.append(empty)}
+  if(!seq.some(c=>c.rowId===row.id)){const empty=document.createElement('span');empty.className='row-empty';empty.textContent=row.name?'Choisis un accord ci-dessus pour remplir cette section.':'Ajoute tes accords ici ou crée une section.';cards.append(empty)}
   box.addEventListener('click',()=>selectRow(row.id));holder.append(box);
  });
  seq.forEach((c,i)=>{
@@ -502,8 +541,17 @@ function renderSeq(){
   b.oncontextmenu=e=>{e.preventDefault();seq.splice(i,1);save();renderSeq()};
   wrap.append(b);const pop=document.createElement('div');pop.className='shape-pop';wrap.append(pop);(targets.get(c.rowId)||targets.get(sectionRows[0].id)).append(wrap);
  });
- const add=document.createElement('button');add.type='button';add.className='add-sub';add.textContent='＋ Add sub progression';add.onclick=()=>insertSection(true);holder.append(add);
- const addMain=document.createElement('button');addMain.type='button';addMain.className='add-sub';addMain.textContent='＋ Add section';addMain.onclick=()=>insertSection(false);holder.append(addMain);
+ const tools=document.createElement('div');tools.className='section-tools';
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='add-sub section-toggle';toggle.textContent='Section';toggle.setAttribute('aria-expanded','false');
+ const menu=document.createElement('div');menu.className='section-menu';menu.hidden=true;
+ ['Verse','Chorus','Bridge','Intro','Pre-Chorus','Outro'].forEach(name=>{
+  if(sectionRows.some(r=>r.name===name))return;
+  const btn=document.createElement('button');btn.type='button';btn.textContent=name;btn.onclick=()=>insertSection(name);menu.append(btn);
+ });
+ const customBtn=document.createElement('button');customBtn.type='button';customBtn.textContent='Autre…';customBtn.onclick=()=>insertSection('');menu.append(customBtn);
+ toggle.onclick=()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))};
+ tools.append(toggle,menu);holder.append(tools);
+
 }
 $('shapeView').onchange=renderSeq;
 $('loopToggle').onclick=()=>{loopEnabled=!loopEnabled;$('loopToggle').setAttribute('aria-pressed',String(loopEnabled));$('loopToggle').textContent=loopEnabled?'↻ Loop ON':'↻ Loop OFF';save()};
