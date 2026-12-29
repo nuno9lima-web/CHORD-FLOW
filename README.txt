@@ -1,1 +1,1 @@
-Chord Flow v0.6 — partilha de progressões por link. Sem sincronização automática entre dispositivos. Atualize os ficheiros na raiz do GitHub Pages.\n
+Tiger's LAB v0.6 — partilha de progressões por link. Sem sincronização automática entre dispositivos. Atualize os ficheiros na raiz do GitHub Pages.\n

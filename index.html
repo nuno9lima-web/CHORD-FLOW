@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><meta name="theme-color" content="#0d1010"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>Chord Flow</title><style>
+<!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><meta name="theme-color" content="#0d1010"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>Tiger's LAB</title><style>
 *{box-sizing:border-box}body{margin:0;background:#111715;color:#e0e9e2;font:16px system-ui}main{max-width:560px;margin:auto;padding:20px}h1{font-size:30px;letter-spacing:-2px;margin:0}h1 span{color:#93dbaa}small{color:#8e9e94}h3{font-size:14px;letter-spacing:1px;margin:24px 0 10px}.keys,.cards,.seq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}button{font:inherit;cursor:pointer;border:0;color:inherit;background:#253029;border-radius:10px;padding:13px 3px;touch-action:manipulation}.keys{grid-template-columns:repeat(6,1fr);margin:8px 0}.keys button{padding:9px 0;font-size:13px}.keys .active{background:#dce8df;color:#111715}.cards button{background:#1d3828;color:#93dbaa;font-weight:600;min-height:60px}.cards.out button{background:#3b301b;color:#edcc7d}.cards button:active{filter:brightness(1.7)}.seq button{background:#2b4935;min-height:64px}.seq button:last-child{background:#42351e}.seq{min-height:75px;border:1px dashed #536458;border-radius:12px;padding:8px}.seq.dragover{background:#284735}button:focus-visible{outline:2px solid #93dbaa}.controls{display:flex;gap:8px;margin-top:12px}.controls button{flex:1;padding:12px 4px;font-size:13px}select,input{background:#253029;color:white;border:0;border-radius:8px;padding:10px}label{display:flex;justify-content:space-between;align-items:center;margin-top:20px}p{font-size:12px;color:#8e9e94} .hint{color:#e8c777} footer{padding-bottom:30px}
 
 .key-picker{position:relative;margin:8px 0 12px}.key-families{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.key-family{position:relative;min-width:0}.key-family>button{width:100%;padding:12px 0;font-weight:650;font-size:15px}.key-family.open>button,.key-family:hover>button{background:#385242;color:#dce8df}.key-family:last-child .key-menu{left:auto;right:0}.key-family.selected>button{box-shadow:inset 0 0 0 1px #93dbaa}.key-menu{display:none;position:absolute;z-index:10;top:100%;left:0;padding:5px;background:#1a2921;border:1px solid #536458;border-radius:10px;box-shadow:0 10px 24px #0009;min-width:70px;width:max-content;gap:4px}.key-family.open .key-menu,.key-family:hover .key-menu,.key-family:focus-within .key-menu{display:grid}.key-menu button{padding:10px 7px;font-size:14px;white-space:nowrap}.key-menu button.active{background:#93dbaa;color:#111715}.key-menu button:hover{background:#dce8df;color:#111715}.key-picker{margin-bottom:24px}@media(hover:none){.key-family:hover .key-menu{display:none}.key-family.open .key-menu,.key-family:focus-within .key-menu{display:grid}} 
@@ -52,7 +52,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #shapeView,select,input{background:#1b2420;color:var(--text);border:1px solid #36443b;border-radius:10px}
 #seq{margin-top:12px;gap:9px;background:#141a17;border:1px solid #344139;border-radius:18px;padding:12px;min-height:105px}
 #seq.dragover{background:#283c2b;border-color:var(--lime)}
-.seq .seq-chord,.seq .seq-chord:last-child{background:linear-gradient(155deg,#2c4a35,#21352a);border:1px solid #3c6348;border-radius:13px;padding:10px 5px;color:#e6f4e6}
+.seq .seq-chord,.seq .seq-chord:last-child{background:linear-gradient(155deg,#2c4a35,#21352a);border:1px solid #304b37;border-radius:13px;padding:10px 5px;color:#e6f4e6}
 .seq .seq-chord:hover{border-color:var(--green)}
 .seq .seq-chord svg{max-width:110px}
 .seq-chord .edit-shape{color:var(--lime);letter-spacing:.6px}
@@ -307,8 +307,8 @@ body.vocals-mode{--lime:#b9a5ff;background:radial-gradient(ellipse at 50% 0%,#30
  #seq .row-cards .voicing-wrap{position:relative!important;min-width:0!important;aspect-ratio:1/1.12!important;height:auto!important;min-height:0!important}
  #seq .row-cards .seq-chord,#seq .row-cards .seq-chord:last-child{display:grid!important;grid-template-rows:19px minmax(0,1fr) 11px 15px!important;align-items:center!important;justify-items:center!important;gap:2px!important;width:100%!important;height:100%!important;min-height:0!important;padding:5px 2px 4px!important;border-radius:9px!important;overflow:hidden!important}
  #seq .row-cards .seq-chord strong{position:relative!important;width:100%!important;min-width:0!important;padding:0 13px!important;margin:0!important;text-align:center!important;white-space:nowrap!important;font-size:clamp(10px,2.8vw,15px)!important;line-height:16px!important;overflow:visible!important}
- #seq .row-cards .seq-chord strong .degree-badge{position:absolute!important;left:1px!important;top:50%!important;transform:translateY(-50%)!important;display:block!important;width:auto!important;max-width:16px!important;margin:0!important;padding:1px 2px!important;font-size:7px!important;line-height:10px!important}
- #seq .row-cards .chord-remove{position:absolute!important;right:2px!important;top:6px!important;width:15px!important;height:15px!important;min-height:0!important;padding:0!important;display:grid!important;place-items:center!important;background:transparent!important;border:0!important;font-size:13px!important;line-height:1!important;z-index:4!important}
+ #seq .row-cards .seq-chord strong .degree-badge{position:absolute!important;left:1px!important;top:50%!important;transform:translateY(-50%)!important;display:block!important;width:auto!important;max-width:none!important;margin:0!important;padding:1px 2px!important;font-size:7px!important;line-height:10px!important}
+ #seq .row-cards .chord-remove{position:absolute!important;right:2px!important;top:6px!important;width:15px!important;height:15px!important;min-height:0!important;padding:0!important;display:grid!important;place-items:center!important;background:transparent!important;border:0!important;font-size:13px!important;line-height:1!important;z-index:9!important;pointer-events:auto!important}
  #seq .row-cards .seq-chord svg{width:100%!important;max-width:70px!important;height:100%!important;max-height:100%!important;min-height:0!important;object-fit:contain!important;align-self:center!important}
  #seq .row-cards .seq-chord small{font-size:clamp(6px,1.7vw,9px)!important;line-height:10px!important;white-space:nowrap!important}
  #seq .row-cards .seq-chord .edit-shape{font-size:clamp(7px,2vw,10px)!important;line-height:12px!important;white-space:nowrap!important}
@@ -319,12 +319,20 @@ body.vocals-mode{--lime:#b9a5ff;background:radial-gradient(ellipse at 50% 0%,#30
 @media (max-width:600px){
  #seq .row-cards .seq-chord.guitar-diagram-card,
  #seq .row-cards .seq-chord.guitar-diagram-card:last-child{
-   grid-template-rows:19px minmax(0,1fr)!important;
-   gap:1px!important;
-   padding:5px 3px 4px!important;
+   grid-template-rows:18px minmax(0,1fr)!important;
+   gap:0!important;
+   padding:3px 1px 2px!important;
    align-items:stretch!important;
  }
- #seq .row-cards .guitar-diagram-card>strong{align-self:center}
+ #seq .row-cards .guitar-diagram-card>strong{position:relative!important;z-index:6!important;align-self:center}
+ #seq .row-cards .guitar-diagram-card>strong .degree-badge{
+   left:5px!important;top:-3px!important;transform:none!important;
+   z-index:7!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;font-size:10px!important;line-height:12px!important;font-weight:700!important;color:#a6e5ad!important;
+ }
+ #seq .row-cards .voicing-wrap>.chord-remove{
+   top:0!important;right:0!important;transform:none!important;
+   z-index:5!important;
+ }
  #seq .row-cards .guitar-diagram-card>small,
  #seq .row-cards .guitar-diagram-card>.edit-shape{display:none!important}
  #seq .row-cards .guitar-diagram-card>svg{
@@ -337,11 +345,49 @@ body.vocals-mode{--lime:#b9a5ff;background:radial-gradient(ellipse at 50% 0%,#30
    align-self:stretch!important;
    justify-self:stretch!important;
    overflow:visible!important;
+   transform:scale(1.28)!important;
+   transform-origin:center center!important;
  }
 }
 
-</style><main><header class="header"><div><h1>chordflow<span>.</span></h1><p>CREATE BY EAR. <small id="buildVersion" style="opacity:.55;font-size:10px">v47</small></p><div id="currentSong" class="song-name">Nova música</div></div><div class="songs"><button id="songToggle" aria-expanded="false">☰ Músicas ▾</button><div id="songMenu" class="song-menu" hidden></div></div></header><nav class="instrument-switch" aria-label="Instrumento"><button id="modeGuitar" type="button" aria-pressed="true">♬ Guitarra</button><button id="modePiano" type="button" aria-pressed="false">▥ Piano</button><button id="modeVocals" type="button" aria-pressed="false">◉ Vocals</button></nav><section id="vocalApp" hidden aria-label="Vocal harmony"></section><section id="capoPanel" hidden><div class="capo-head"><span>CAPO DA GUITARRA</span><strong id="capoLabel">Sem capo</strong></div><div id="capoButtons" class="capo-buttons"></div><small>Formas de guitarra → notas reais no piano</small></section><h3>SELECT YOUR KEY</h3><div class="key-picker" id="keyPicker"><div class="key-families" id="families"></div></div><p>Passa o rato ou toca numa letra para escolher maior, menor ou sustenido.</p><h3 id="key">IN KEY</h3><div class="cards" id="basic"></div><h3>MORE COLOR</h3><div class="cards" id="color"></div><h3 class="hint">OUTSIDE KEY</h3><div class="cards out" id="outside"></div><p class="degree-legend">I – vii° · Graus harmónicos da tonalidade</p><section class="character-panel" aria-labelledby="characterTitle"><h3 id="characterTitle">CHARACTER · Guia harmónico</h3><div class="character-options" id="characterOptions"></div><div class="character-degrees" id="characterDegrees"></div><div id="characterAnalysis" class="character-analysis" aria-live="polite"></div></section><h3 id="progressionTitle">YOUR PROGRESSION</h3><label style="margin-top:0;font-size:12px">Vista da progressão <select id="shapeView"><option value="guitar">Guitarra · diagramas</option><option value="names">Só acordes</option></select></label><div class="seq" id="seq"></div><p id="status">Usa + ou arrasta um acorde para a progressão.</p><p>Toca para ouvir. Usa + para adicionar. Passa o rato, usa o ícone de guitarra ou mantém pressionado para explorar posições. Clique direito na progressão para retirar.</p><div class="controls"><button id="play">▶ Play</button><button id="undo">↶ Desfazer</button><button id="clear">Limpar</button><button id="saveSong">Salvar</button><button id="shareSong">↗ Partilhar</button></div><div class="transport-extra"><button id="loopToggle" type="button" aria-pressed="true">↻ Loop ON</button><label>Duração <select id="bars"><option value="1">1 compasso</option><option value="2">2 compassos</option><option value="4">4 compassos</option></select></label><span id="beatDisplay" aria-live="polite"></span></div><label>BPM <input id="bpm" type="number" min="40" max="200" value="70"></label><label>Som <select id="sound"><option value="guitar">Guitarra acústica sintetizada</option><option value="sine">Piano suave sintetizado</option><option value="triangle">Timbre quente sintetizado</option></select></label><footer><p>Som de guitarra por síntese física · sem amostras reais.</p></footer><dialog id="saveDialog" class="save-dialog"><form id="saveForm"><strong>Salvar música</strong><input id="songInput" placeholder="Ex.: Música 8" maxlength="80" required><div class="controls"><button type="button" id="cancelSave">Cancelar</button><button id="confirmSave" type="submit">Salvar</button></div></form></dialog><dialog id="shareDialog" class="save-dialog"><strong>Partilhar música</strong><p id="shareInfo">Envia este link para ouvir a progressão.</p><input id="shareLink" readonly><div class="controls"><button id="copyShare">Copiar link</button><button id="nativeShare">Enviar</button><button id="closeShare">Fechar</button></div></dialog></main><script>
-const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];let root=1,minor=true,seq=[],ctx,playing=false,token=0,dragChord=null;const $=s=>document.getElementById(s);
+
+/* Compact progression controls */
+ .progression-panel>.controls{gap:5px;margin-top:8px}
+ .progression-panel>.controls button{min-height:34px;padding:3px 2px;border-radius:8px;font-size:22px;line-height:1}
+ .progression-panel>.transport-extra{gap:6px;margin:8px 0}
+ .progression-panel>.transport-extra button, .progression-panel>.transport-extra select{min-height:32px;padding:5px 7px;font-size:12px}
+ .progression-panel>.compact-setting{margin-top:8px;font-size:12px}
+ .progression-panel>.compact-setting input, .progression-panel>.compact-setting select{min-height:32px;padding:5px 7px;font-size:12px}
+ .progression-panel>.compact-setting #bpm{width:68px}
+ .progression-panel>.compact-setting #sound{max-width:65%}
+.character-options .character-toggle{font-size:20px;line-height:1;min-width:34px;padding:3px 7px}.progression-panel{margin:12px 0;padding:12px;border:1px solid #344139;border-radius:18px;background:#141a17}
+.progression-panel>#progressionTitle{margin:0 0 8px}
+.progression-panel .character-panel{margin:0 0 10px}.progression-panel .character-panel{margin:0 0 8px;padding:0;border:0;border-radius:0;background:transparent}
+.progression-panel .character-panel>h3{display:none}
+.progression-panel .character-panel{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.progression-panel .character-options{margin:0;gap:4px;flex-wrap:nowrap}
+.progression-panel .character-degrees{margin:0;gap:4px;flex-wrap:nowrap}
+.progression-panel .character-degrees span{padding:5px 8px;border:1px solid transparent;border-radius:7px;font-size:11px;line-height:1.15}
+.progression-panel .character-panel:has(.character-toggle[aria-expanded=true]){flex-wrap:wrap}
+.progression-panel .character-options:has(.character-toggle[aria-expanded=true]){flex-wrap:wrap} #seq .section-tools .sound-picker{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin:0}
+ #seq .section-tools .sound-picker .sound-choice{width:26px;height:26px;min-height:26px;padding:0;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:#101511;opacity:.28;transition:opacity .16s ease,transform .16s ease}
+ #seq .section-tools .sound-picker .sound-choice[aria-pressed=true]{box-shadow:none;background:transparent;color:#101511;opacity:1;transform:scale(1.06)}
+ #seq .section-tools .sound-picker img{display:block;width:26px;height:26px;object-fit:contain;border-radius:9px}
+ #seq .section-tools .sound-picker .black-key{fill:#101511;stroke:none}
+#seq .section-tools .sound-picker .guitar-icon{stroke-width:2.2}#seq .section-tools{position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap;grid-column:1/-1!important;width:100%!important;min-height:28px}
+#seq .section-tools>.section-toggle{flex:0 0 auto}
+#seq .section-tools>.sound-picker{position:absolute;right:0;top:50%;transform:translateY(-50%);flex:0 0 auto;margin:0!important}
+#seq .section-tools>.section-menu{flex-basis:100%}#seq .section-tools>.section-bpm{display:inline-flex;align-items:center;justify-content:space-between;gap:3px;width:68px;height:23px;min-height:23px;margin:0;padding:3px 6px;border:1px solid rgba(126,185,139,.22);border-radius:6px;background:rgba(83,151,108,.08);color:#a6cba8;font-size:10px;line-height:13px}
+#seq .section-tools>.section-bpm span{font-size:9px;line-height:13px}
+#seq .section-tools>.section-bpm input{width:34px;height:15px;min-height:15px;appearance:textfield;-moz-appearance:textfield;margin:0;padding:0;border:0;background:transparent;color:#e0e9e2;text-align:center;font-size:10px;line-height:13px}#seq .section-tools>.section-bpm input::-webkit-inner-spin-button,#seq .section-tools>.section-bpm input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}#seq .section-tools>.sound-picker{top:0;transform:none!important}
+#seq .section-tools>.section-menu{width:100%;margin-top:3px;padding:5px 90px 0 0;flex:1 0 100%}
+#seq .section-tools>.section-menu button{height:24px;min-height:24px;padding:4px 7px;border-radius:6px;font-size:10px;line-height:14px;white-space:nowrap;flex:0 0 auto}</style><main><header class="header"><div><h1><img class="brand-logo" src="tigers-lab-logo.png" alt="Tiger's LAB"></h1><div id="currentSong" class="song-name">Nova música</div></div><div class="songs"><button id="songToggle" aria-expanded="false">☰ Músicas ▾</button><div id="songMenu" class="song-menu" hidden></div></div></header><nav class="instrument-switch" aria-label="Instrumento"><button id="modeGuitar" type="button" aria-pressed="true">♬ Guitarra</button><button id="modePiano" type="button" aria-pressed="false">▥ Piano</button><button id="modeVocals" type="button" aria-pressed="false">◉ Vocals</button></nav><section id="vocalApp" hidden aria-label="Vocal harmony"></section><section id="capoPanel" hidden><div class="capo-head"><span>CAPO DA GUITARRA</span><strong id="capoLabel">Sem capo</strong></div><div id="capoButtons" class="capo-buttons"></div><small>Formas de guitarra → notas reais no piano</small></section><h3>SELECT YOUR KEY</h3><div class="key-picker" id="keyPicker"><div class="key-families" id="families"></div></div><h3 id="key">IN KEY</h3><div class="cards" id="basic"></div><h3>MORE COLOR</h3><div class="cards" id="color"></div><h3 class="hint">OUTSIDE KEY</h3><div class="cards out" id="outside"></div><p class="degree-legend">I – vii° · Graus harmónicos da tonalidade</p><section class="progression-panel" aria-labelledby="progressionTitle"><h3 id="progressionTitle">YOUR PROGRESSION</h3><section class="character-panel" aria-labelledby="characterTitle"><h3 id="characterTitle">CHARACTER · Harmony guide</h3><div class="character-options" id="characterOptions"></div><div class="character-degrees" id="characterDegrees"></div></section><input type="hidden" id="shapeView" value="guitar"><div class="seq" id="seq"></div><p id="status"></p><div class="controls"><button id="play" type="button" title="Play" aria-label="Play">▶</button><button id="clear" type="button" title="Clear progression" aria-label="Clear progression">🗑︎</button><button id="saveSong" type="button" title="Save" aria-label="Save">🖫︎</button></div><div class="transport-extra"><button id="loopToggle" type="button" hidden aria-pressed="true">↻ Loop ON</button><input id="bars" type="hidden" value="1"><span id="beatDisplay" aria-live="polite"></span></div><label class="section-bpm" title="Beats per minute"><span>BPM</span><input id="bpm" type="number" min="40" max="200" value="70" aria-label="BPM"></label><div id="soundPicker" class="sound-picker" role="group" aria-label="Sound">
+ <button type="button" class="sound-choice" data-sound="sine" title="Piano" aria-label="Piano" aria-pressed="false"><img src="piano.png" alt=""></button>
+ <button type="button" class="sound-choice" data-sound="guitar" title="Guitar" aria-label="Guitar" aria-pressed="true"><img src="guitarra.png" alt=""></button>
+ <button type="button" class="sound-choice" data-sound="triangle" title="Synth" aria-label="Synth" aria-pressed="false"><img src="synth.png" alt=""></button>
+ <select id="sound" hidden aria-hidden="true" tabindex="-1"><option value="guitar">Guitarra acústica sintetizada</option><option value="sine">Piano suave sintetizado</option><option value="triangle">Timbre quente sintetizado</option></select>
+</div></section><footer><p>Som de guitarra por síntese física · sem amostras reais.</p></footer><dialog id="saveDialog" class="save-dialog"><form id="saveForm"><strong>Salvar música</strong><input id="songInput" placeholder="Ex.: Música 8" maxlength="80" required><div class="controls"><button type="button" id="cancelSave">Cancelar</button><button id="confirmSave" type="submit">Salvar</button></div></form></dialog><dialog id="shareDialog" class="save-dialog"><strong>Partilhar música</strong><p id="shareInfo">Envia este link para ouvir a progressão.</p><input id="shareLink" readonly><div class="controls"><button id="copyShare">Copiar link</button><button id="nativeShare">Enviar</button><button id="closeShare">Fechar</button></div></dialog></main><script>
+const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];let root=1,minor=true,seq=[],ctx,playing=false,token=0,dragChord=null;const $=s=>document.getElementById(s);const soundPickerElement=document.getElementById('soundPicker'),bpmControlElement=document.querySelector('.section-bpm');
 // Recover legacy section-based songs as one continuous progression.
 function legacyProgression(data,fallback=[]){
  if(Array.isArray(data)&&data.length){
@@ -397,42 +443,37 @@ function capoLabel(c){
 
 // Descriptive harmonic associations, not rules or a mood classifier.
 const characters=[
- {name:'Alegre',icon:'☀',degrees:[0,3,4,5],description:'Tónica maior, subdominante, dominante e relativo menor: um ponto de partida luminoso em tonalidade maior.'},
- {name:'Melancólico',icon:'🌙',degrees:[0,3,5],description:'Tónica menor, subdominante menor e relativo maior: contraste entre introspeção e abertura.'},
- {name:'Romântico',icon:'♥',degrees:[0,3,5],description:'Graus frequentemente usados em baladas; experimenta também acordes com sétima ou nona para acrescentar cor.'},
- {name:'Nostálgico',icon:'◒',degrees:[2,3,5],description:'Movimento entre subdominante e relativo maior, com espaço para um regresso à tónica.'},
- {name:'Tenso',icon:'⚡',degrees:[1,4,6],description:'Segundo, quinto e sétimo graus: podem criar instabilidade ou expectativa de resolução.'},
- {name:'Sombrio',icon:'◉',degrees:[0,1,6],description:'Tónica menor e graus instáveis: uma possibilidade de tensão escura, não uma regra.'},
- {name:'Esperançoso',icon:'✦',degrees:[0,3,5],description:'Movimento entre tónica, subdominante e relativo maior: pode sugerir abertura e resolução.'},
- {name:'Jazzy',icon:'≈',degrees:[1,4,0],description:'Movimento II–V–I e extensões: um vocabulário harmónico comum no jazz.'}
+ {name:'Bright',icon:'☀',degrees:[0,3,4,5],description:'Major home, IV, V and relative minor.'},
+ {name:'Moody',icon:'🌙',degrees:[0,3,5],description:'Minor home, iv and relative major.'},
+ {name:'Romantic',icon:'♥',degrees:[0,3,5],description:'Ballad chords. Try 7ths or 9ths for color.'},
+ {name:'Nostalgic',icon:'◒',degrees:[2,3,5],description:'Move through IV and relative major, then return home.'},
+ {name:'Tense',icon:'⚡',degrees:[0,3,5],description:'I, IV and VI build a tense, open feel.'},
+ {name:'Hopeful',icon:'✦',degrees:[0,3,5],description:'Move from home to IV and relative major.'},
+ {name:'Jazzy',icon:'≈',degrees:[1,4,0],description:'ii–V–I with added chord tones.'},
+ {name:'Calm',icon:'☁',degrees:[0,3],description:'Home and IV make a soft, open feel.'},
+ {name:'Dreamy',icon:'✧',degrees:[2,5],description:'iii and vi add a soft, floating color.'},
+ {name:'Energetic',icon:'⚡',degrees:[0,3,4],description:'I, IV and V add drive and motion.'},
+ {name:'Playful',icon:'♪',degrees:[0,2,4,5],description:'Bright changes bring lift and movement.'},
+ {name:'Cinematic',icon:'▰',degrees:[0,1,3,5,6],description:'Wide movement with tension and release.'}
 ];
-let characterIndex=0;try{const n=Number(localStorage.getItem('chordflow-character'));if(Number.isInteger(n)&&n>=0&&n<characters.length)characterIndex=n}catch(e){}
-function characterMatch(c){
- const d=harmonicDegree(c);if(!d)return false;
- const degree=['I','II','III','IV','V','VI','VII'].indexOf(d.replace('°','').toUpperCase());
- const info=characters[characterIndex];
- if(!info.degrees.includes(degree))return false;
- // Jazzy specifically requires a seventh or ninth; major-key II/V/I qualities are checked.
- if(info.name==='Jazzy')return ['maj7','m7','7','m9','maj9'].includes(c.q)&& (minor||((degree===1&&c.q.startsWith('m'))||(degree===4&&c.q==='7')||(degree===0&&c.q.startsWith('maj'))));
- return true;
-}
+let characterIndex=0,characterOptionsExpanded=false;try{const n=Number(localStorage.getItem('chordflow-character'));if(Number.isInteger(n)&&n>=0&&n<characters.length)characterIndex=n}catch(e){}
 function renderCharacter(){
  const info=characters[characterIndex],options=$('characterOptions');
- options.replaceChildren();characters.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.textContent=v.icon+' '+v.name;b.setAttribute('aria-pressed',String(i===characterIndex));b.onclick=()=>{characterIndex=i;try{localStorage.setItem('chordflow-character',String(i))}catch(e){}renderCharacter()};options.append(b)});
- const scale=(minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]).map(x=>(root+x)%12);
+ options.replaceChildren();
+ const shown=characterOptionsExpanded?characters.map((v,i)=>({v,i})):[{v:info,i:characterIndex}];
+ shown.forEach(({v,i})=>{const b=document.createElement('button');b.type='button';b.textContent=v.icon+' '+v.name;b.setAttribute('aria-pressed',String(i===characterIndex));b.onclick=()=>{characterIndex=i;characterOptionsExpanded=false;try{localStorage.setItem('chordflow-character',String(i))}catch(e){}renderCharacter()};options.append(b)});
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='character-toggle';toggle.textContent=characterOptionsExpanded?'✓':'⇄';toggle.title=characterOptionsExpanded?'Done':'Change';toggle.setAttribute('aria-label',toggle.title);toggle.setAttribute('aria-expanded',String(characterOptionsExpanded));toggle.onclick=()=>{characterOptionsExpanded=!characterOptionsExpanded;renderCharacter()};options.append(toggle);
+ const scale=(minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]).map(x=>(x+root)%12);
  const qualities=minor?['m','dim','','m','m','','']:['','m','m','','','m','dim'];
  const degrees=$('characterDegrees');degrees.replaceChildren();
  info.degrees.forEach(i=>{const c=chord(scale[i],qualities[i]),el=document.createElement('span');el.textContent=harmonicDegree(c)||['I','II','III','IV','V','VI','VII'][i];degrees.append(el)});
  const description=$('characterDescription');if(description)description.textContent=info.description;
- const count=seq.filter(characterMatch).length;
- $('characterAnalysis').textContent=seq.length?count+'/'+seq.length:'';
 }
-
 function harmonicDegree(c){
  const scale=(minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]).map(x=>(root+x)%12);
  const degree=scale.indexOf(c.r);
  const notes=patterns[c.q];
- if(degree<0||!notes||!notes.every(n=>scale.includes((c.r+n)%12)))return null;
+ if(degree<0||!notes)return null;
  const roman=['I','II','III','IV','V','VI','VII'][degree];
  const third=notes.find(n=>n%12===3||n%12===4);
  if(third===undefined)return null;
@@ -632,7 +673,17 @@ function renderVocals(){
 function setInstrument(mode,redraw=true){instrument=mode;$('vocalApp').hidden=mode!=='vocals';document.body.classList.toggle('vocals-mode',mode==='vocals');$('modeVocals').setAttribute('aria-pressed',String(mode==='vocals'));if(mode==='vocals')renderVocals();updateCapo();document.body.classList.toggle('piano-mode',mode==='piano');$('modeGuitar').setAttribute('aria-pressed',String(mode==='guitar'));$('modePiano').setAttribute('aria-pressed',String(mode==='piano'));try{localStorage.setItem('chordflow-instrument',mode)}catch(e){}document.querySelectorAll('.voicing-wrap.explore').forEach(w=>w.classList.remove('explore'));if(redraw)render()}
 $('modeVocals').onclick=()=>setInstrument('vocals');$('modeGuitar').onclick=()=>setInstrument('guitar');$('modePiano').onclick=()=>setInstrument('piano');
 
-function guitar(freq,t,d,level){const sr=ctx.sampleRate,N=Math.max(2,Math.round(sr/freq-.5)),buf=ctx.createBuffer(1,Math.ceil(sr*Math.min(d+0.6,3)),sr),out=buf.getChannelData(0),ring=new Float32Array(N);for(let i=0;i<N;i++)ring[i]=(Math.random()*2-1)*(0.65+0.35*Math.random());let pos=0,prev=0;for(let i=0;i<out.length;i++){let x=ring[pos];out[i]=x;ring[pos]=(x+prev)*.498;prev=x;pos=(pos+1)%N;}const src=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=7500;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+Math.min(d+.5,3));src.buffer=buf;src.connect(f).connect(g).connect(ctx.destination);src.start(t);src.stop(t+Math.min(d+.5,3));return src;}function play(c,d=2){if(instrument==='piano'){pianoPlay(c,pianoIndex(c),d);return}ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();let t=ctx.currentTime,notes=patterns[c.q]||patterns[''];notes.forEach((v,i)=>{let freq=440*2**((48+c.r+v-69)/12);if($('sound').value==='guitar'){guitar(freq,t+i*.025,d,.42/Math.sqrt(notes.length));return;}let o=ctx.createOscillator(),g=ctx.createGain();o.type=$('sound').value;o.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16/notes.length,t+.025);g.gain.exponentialRampToValueAtTime(.025/notes.length,t+d*.8);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.02)})}
+function guitar(freq,t,d,level){
+ const sr=ctx.sampleRate,N=Math.max(2,Math.round(sr/freq-.5)),duration=Math.min(d+1.8,7),buf=ctx.createBuffer(1,Math.ceil(sr*duration),sr),out=buf.getChannelData(0),ring=new Float32Array(N);
+ for(let i=0;i<N;i++)ring[i]=(Math.random()*2-1)*(0.65+0.35*Math.random());
+ let pos=0,prev=0;
+ for(let i=0;i<out.length;i++){const x=ring[pos];out[i]=x;ring[pos]=(x+prev)*.499;prev=x;pos=(pos+1)%N}
+ const src=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter(),body=ctx.createBiquadFilter();
+ f.type='lowpass';f.frequency.value=6200;f.Q.value=.7;body.type='peaking';body.frequency.value=175;body.Q.value=.8;body.gain.value=2.2;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+.018);g.gain.setValueAtTime(level*.72,t+Math.max(.15,d*.55));g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ src.buffer=buf;src.connect(f).connect(body).connect(g).connect(ctx.destination);src.start(t);src.stop(t+duration);return src;
+}
+function play(c,d=3.5){if(instrument==='piano'){pianoPlay(c,pianoIndex(c),d);return}ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();let t=ctx.currentTime,notes=patterns[c.q]||patterns[''];notes.forEach((v,i)=>{let freq=440*2**((48+c.r+v-69)/12);if($('sound').value==='guitar'){guitar(freq,t+i*.025,d,.42/Math.sqrt(notes.length));return;}let o=ctx.createOscillator(),g=ctx.createGain();o.type=$('sound').value;o.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16/notes.length,t+.025);g.gain.exponentialRampToValueAtTime(.025/notes.length,t+d*.8);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.02)})}
 function chord(r,q){return {r:(r+12)%12,q,n:names[(r+12)%12]+q}}
 let openFamily=null, custom=null, customOpen=false, customLetter=0;
 let songs={};let instrument='guitar',pianoPrefs={};try{instrument=['guitar','piano','vocals'].includes(localStorage.getItem('chordflow-instrument'))?localStorage.getItem('chordflow-instrument'):'guitar';pianoPrefs=JSON.parse(localStorage.getItem('chordflow-piano-prefs')||'{}')}catch(e){}let shapePrefs={};try{shapePrefs=JSON.parse(localStorage.getItem('chordflow-shape-prefs')||'{}')}catch(e){}const songsKey='chordflow-songs-v5';try{songs=JSON.parse(localStorage.getItem(songsKey)||'{}')||{}}catch(e){}
@@ -769,7 +820,8 @@ function openPianoExplorer(c,anchor,onSelect){
 }
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.voicing-wrap'))document.querySelectorAll('.voicing-wrap.explore').forEach(w=>w.classList.remove('explore'))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.voicing-wrap.explore').forEach(w=>w.classList.remove('explore'))});
-function render(){renderKeys();
+function syncSoundPicker(){const sel=document.getElementById('sound');document.querySelectorAll('.sound-choice').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.sound===sel.value));b.onclick=()=>{sel.value=b.dataset.sound;syncSoundPicker();save()}})}
+function render(){syncSoundPicker();renderKeys();
 $('key').textContent='IN KEY · '+names[root]+(minor?' MINOR':' MAJOR');let ds=minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],qs=minor?['m','dim','','m','m','','']:['','m','m','','','m','dim'];
 let basic=ds.map((d,i)=>chord(root+d,qs[i]));let color=basic.filter(c=>c.q==='m'||c.q==='').map(c=>chord(c.r,c.q==='m'?'m7':'maj7'));color.push(chord(root,minor?'m9':'maj9'));
 let outside=minor?[chord(root+7,'7'),chord(root+5,''),chord(root+2,'m7b5')]:[chord(root+5,'m'),chord(root+8,'maj7'),chord(root+10,'')];
@@ -789,7 +841,7 @@ function scheduleTransportChord(c,t,d){
  }
 }
 function visualAt(t,fn,k){const id=setTimeout(()=>{visualTimers.delete(id);if(playing&&k===token)fn()},Math.max(0,(t-ctx.currentTime)*1000));visualTimers.add(id)}
-function stopPlay(){playing=false;token++;clearInterval(transportTimer);transportTimer=null;visualTimers.forEach(clearTimeout);visualTimers.clear();activeNodes.forEach(n=>{try{n.stop()}catch(e){}});activeNodes.clear();document.querySelectorAll('.seq-chord.is-playing').forEach(e=>e.classList.remove('is-playing'));$('play').textContent='▶ Play';$('beatDisplay').textContent=''}
+function stopPlay(){playing=false;token++;clearInterval(transportTimer);transportTimer=null;visualTimers.forEach(clearTimeout);visualTimers.clear();activeNodes.forEach(n=>{try{n.stop()}catch(e){}});activeNodes.clear();document.querySelectorAll('.seq-chord.is-playing').forEach(e=>e.classList.remove('is-playing'));$('play').textContent='▶';$('play').title='Play';$('play').setAttribute('aria-label','Play');$('beatDisplay').textContent=''}
 let libraryFolder=null;
 function renderSongs(){
  const m=$('songMenu');m.replaceChildren();
@@ -811,7 +863,7 @@ function renderSongs(){
   names.forEach(name=>{const row=document.createElement('div');row.className='library-song';const b=document.createElement('button');b.textContent=name;b.onclick=async()=>{setInstrument('vocals');await window.vocalLibrary.loadNamed(name);toggleSongs(false)};const del=document.createElement('button');del.textContent='×';del.title='Supprimer '+name;del.setAttribute('aria-label','Supprimer '+name);del.onclick=async()=>{if(confirm('Supprimer l’harmonie « '+name+' » ?')){await window.vocalLibrary.remove(name);renderSongs()}};row.append(b,del);m.append(row)});
  }
 }
-function renderInstrumentalSongs(){const m=$('songMenu');m.replaceChildren();const fresh=document.createElement('button');fresh.className='new';fresh.textContent='＋ Nova música';fresh.onclick=()=>{stopPlay();root=0;minor=false;seq=[];normalizeRows(null);custom=null;$('bpm').value=70;$('bars').value='1';loopEnabled=true;$('loopToggle').textContent='↻ Loop ON';$('loopToggle').setAttribute('aria-pressed','true');$('currentSong').textContent='Nova música';save();render();toggleSongs(false)};m.append(fresh);Object.keys(songs).forEach(name=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{stopPlay();const s=songs[name];root=s.root;minor=s.minor;seq=legacyProgression(s.sections,s.seq);normalizeRows(s.sectionRows);custom=s.custom||null;$('shapeView').value=s.shapeView||'guitar';$('bpm').value=s.bpm||70;$('bars').value=s.bars||'1';loopEnabled=s.loopEnabled!==false;$('loopToggle').textContent=loopEnabled?'↻ Loop ON':'↻ Loop OFF';$('loopToggle').setAttribute('aria-pressed',String(loopEnabled));$('sound').value=s.sound||'guitar';$('currentSong').textContent=name+' · edição';save();render();toggleSongs(false);$('status').textContent=name+' carregada. Altera e salva para atualizar.'};m.append(b)})}
+function renderInstrumentalSongs(){const m=$('songMenu');m.replaceChildren();const fresh=document.createElement('button');fresh.className='new';fresh.textContent='＋ Nova música';fresh.onclick=()=>{stopPlay();root=0;minor=false;seq=[];normalizeRows(null);custom=null;$('bpm').value=70;$('bars').value='1';loopEnabled=true;$('loopToggle').textContent='↻ Loop ON';$('loopToggle').setAttribute('aria-pressed','true');$('currentSong').textContent='Nova música';save();render();toggleSongs(false)};m.append(fresh);Object.keys(songs).forEach(name=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{stopPlay();const s=songs[name];root=s.root;minor=s.minor;seq=legacyProgression(s.sections,s.seq);normalizeRows(s.sectionRows);custom=s.custom||null;$('shapeView').value='guitar';$('bpm').value=s.bpm||70;$('bars').value='1';loopEnabled=true;$('loopToggle').textContent=loopEnabled?'↻ Loop ON':'↻ Loop OFF';$('loopToggle').setAttribute('aria-pressed',String(loopEnabled));$('sound').value=s.sound||'guitar';$('currentSong').textContent=name+' · edição';save();render();toggleSongs(false);$('status').textContent=name+' carregada. Altera e salva para atualizar.'};m.append(b)})}
 function toggleSongs(open){$('songMenu').hidden=!open;$('songToggle').setAttribute('aria-expanded',String(open));if(!open){libraryFolder=null;renderSongs()}}
 $('songToggle').onclick=()=>toggleSongs($('songMenu').hidden);
 function suggestName(){let i=1;while(Object.hasOwn(songs,'Música '+i))i++;return 'Música '+i}
@@ -822,7 +874,22 @@ const customFamilies=[['C',0],['D',2],['E',4],['F',5],['G',7],['A',9],['B',11]];
 function renderCustom(){const wrap=document.createElement('div');wrap.className='custom-wrap';const trigger=document.createElement('button');trigger.textContent='＋ Acorde livre';trigger.setAttribute('aria-expanded',String(customOpen));const menu=document.createElement('div');menu.className='custom-menu';menu.hidden=!customOpen;const letters=document.createElement('div');letters.className='custom-letters';const variants=document.createElement('div');variants.className='custom-variants';function showVariants(){letters.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===customLetter));variants.replaceChildren();const [letter,r]=customFamilies[customLetter];for(const offset of [0,1]){for(const q of ['', 'm','dim','7','maj7','m7','m7b5']){const c=chord(r+offset,q);const b=document.createElement('button');b.textContent=c.n;b.title='Tocar '+c.n;b.onclick=e=>{e.stopPropagation();custom=c;customOpen=false;play(c);save();render();$('status').textContent=c.n+' escolhido: toca ou arrasta para adicionar.'};variants.append(b)}}}customFamilies.forEach(([l],i)=>{const b=document.createElement('button');b.textContent=l;b.onclick=e=>{e.stopPropagation();customLetter=i;showVariants()};b.onmouseenter=()=>{if(matchMedia('(hover: hover)').matches){customLetter=i;showVariants()}};letters.append(b)});showVariants();trigger.onclick=e=>{e.stopPropagation();customOpen=!customOpen;render()};trigger.onmouseenter=()=>{if(matchMedia('(hover: hover)').matches&&!customOpen){customOpen=true;render()}};menu.append(letters,variants);wrap.append(trigger,menu);$('outside').append(wrap)}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.custom-wrap')&&customOpen){customOpen=false;render()}if(!e.target.closest('.songs'))toggleSongs(false)});
 
+let seqDragState=null;
 function renderSeq(){
+ if(!window.seqDragListeners){
+  window.seqDragListeners=true;
+  const clearMarks=()=>{document.querySelectorAll('.seq-chord.drop-before,.seq-chord.drop-after').forEach(el=>el.classList.remove('drop-before','drop-after'));document.querySelectorAll('.progress-row.drop-active').forEach(el=>el.classList.remove('drop-active'))};
+  const locate=(x,y,source)=>{const inside=el=>{const r=el.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};const cards=[...document.querySelectorAll('#seq .row-cards .seq-chord')],hit=cards.find(inside)||null,rows=[...document.querySelectorAll('#seq .progress-row')],point=document.elementFromPoint(x,y);let row=point?.closest('.progress-row')||point?.closest('.row-label')?.parentElement||rows.find(el=>{const r=el.getBoundingClientRect();return y>=r.top&&y<=r.bottom})||null;if(!row&&rows.length)row=rows.reduce((best,el)=>{const r=el.getBoundingClientRect();return Math.abs(y-(r.top+r.bottom)/2)<Math.abs(y-(best.getBoundingClientRect().top+best.getBoundingClientRect().bottom)/2)?el:best});return{hit,row,card:hit&&hit!==source?seq[Number(hit.dataset.seqIndex)]:null}};
+  const moveDrag=(d,x,y)=>{if(!d.dragging&&Math.hypot(x-d.x,y-d.y)>7){clearTimeout(d.timer);d.dragging=true;d.source.dataset.dragged='true';d.source.classList.add('is-dragging')}if(!d.dragging)return;clearMarks();const{hit,row,card}=locate(x,y,d.source);d.target=card;d.targetRowId=hit===d.source?null:card?card.rowId:row?.dataset.row||null;if(d.target){const r=hit.getBoundingClientRect();d.after=x>=r.left+r.width/2;hit.classList.add(d.after?'drop-after':'drop-before')}else if(d.targetRowId)row?.classList.add('drop-active');const dest=sectionRows.find(r=>r.id===d.targetRowId);$('status').textContent=dest?'Solta '+d.chord.n+' em '+(dest.name||'Section'):'Move o acorde sobre uma secção'};
+  const finishDrag=(d,x,y)=>{clearTimeout(d.timer);if(seqDragState===d)seqDragState=null;if(!d.dragging)return;d.source.classList.remove('is-dragging');clearMarks();const{hit,row,card}=locate(x,y,d.source),releaseRow=hit===d.source?null:card?card.rowId:row?.dataset.row||null,releaseTarget=releaseRow&&releaseRow!==d.chord.rowId?releaseRow:null,lastTarget=d.targetRowId&&d.targetRowId!==d.chord.rowId?d.targetRowId:null;d.targetRowId=releaseTarget||lastTarget||releaseRow;d.target=card||d.target;const dest=sectionRows.find(r=>r.id===d.targetRowId),from=seq.indexOf(d.chord);if(from>=0&&dest){seq.splice(from,1);d.chord.rowId=dest.id;if(d.target&&d.target!==d.chord&&d.target.rowId===dest.id){const at=seq.indexOf(d.target);seq.splice(at+(d.after?1:0),0,d.chord)}else{const rowItems=seq.map((c,i)=>c.rowId===dest.id?i:-1).filter(i=>i>=0);if(rowItems.length)seq.splice(rowItems[rowItems.length-1]+1,0,d.chord);else{const rowPos=sectionRows.indexOf(dest),next=sectionRows.slice(rowPos+1).map(r=>seq.findIndex(c=>c.rowId===r.id)).find(i=>i>=0);seq.splice(next===undefined?seq.length:next,0,d.chord)}}save();$('status').textContent=d.chord.n+' movido para '+(dest.name||'Section')}else $('status').textContent='Não encontrei a secção de destino';renderSeq()};
+  document.addEventListener('pointermove',e=>{const d=seqDragState;if(d&&d.pointerId===e.pointerId&&e.pointerType!=='touch')moveDrag(d,e.clientX,e.clientY)});
+  document.addEventListener('pointerup',e=>{const d=seqDragState;if(d&&d.pointerId===e.pointerId&&e.pointerType!=='touch')finishDrag(d,e.clientX,e.clientY)});
+  document.addEventListener('pointercancel',e=>{if(seqDragState&&seqDragState.pointerId===e.pointerId){clearTimeout(seqDragState.timer);seqDragState.source.classList.remove('is-dragging');seqDragState=null;clearMarks()}});
+  document.addEventListener('touchstart',e=>{const t=e.changedTouches[0],source=e.target.closest('#seq .row-cards .seq-chord');if(!t||!source||e.target.closest('.edit-shape,.chord-remove'))return;const chord=seq[Number(source.dataset.seqIndex)],wrap=source.closest('.voicing-wrap'),d={source,chord,x:t.clientX,y:t.clientY,dragging:false,target:null,targetRowId:null,after:false,timer:null,pointerId:null};d.timer=setTimeout(()=>{if(seqDragState===d&&!d.dragging){source.dataset.longpress='true';openExplorer(chord,wrap)}},650);d.touchId=t.identifier;seqDragState=d},{passive:true});
+  document.addEventListener('touchmove',e=>{const d=seqDragState;if(!d||d.touchId===undefined)return;const t=[...e.changedTouches].find(t=>t.identifier===d.touchId)||[...e.touches].find(t=>t.identifier===d.touchId);if(!t)return;if(Math.hypot(t.clientX-d.x,t.clientY-d.y)>7)e.preventDefault();moveDrag(d,t.clientX,t.clientY)},{passive:false});
+  document.addEventListener('touchend',e=>{const d=seqDragState;if(!d||d.touchId===undefined)return;const t=[...e.changedTouches].find(t=>t.identifier===d.touchId);if(t)finishDrag(d,t.clientX,t.clientY)});
+  document.addEventListener('touchcancel',()=>{if(seqDragState?.touchId!==undefined){clearTimeout(seqDragState.timer);seqDragState.source.classList.remove('is-dragging');seqDragState=null;clearMarks()}});
+ }
  seq.forEach(c=>{if(!sectionRows.some(r=>r.id===c.rowId))c.rowId=sectionRows[0].id});
  try{renderCharacter()}catch(e){console.warn('Character guide:',e)}
  const holder=$('seq');holder.innerHTML='';
@@ -845,15 +912,17 @@ function renderSeq(){
   const b=document.createElement('button');b.className='seq-chord';if(instrument!=='piano'&&$('shapeView').value==='guitar')b.classList.add('guitar-diagram-card');b.type='button';
   const list=shapesFor(c),idx=getShape(c),sh=list[idx];
   const pi=pianoIndex(c),pv=pianoVoicings(c)[pi];b.innerHTML='<strong></strong>'+($('shapeView').value==='guitar'?(instrument==='piano'?pianoSvg(pv)+'<small>VAR '+String(pi+1).padStart(2,'0')+' · '+pv.label+'</small>':sh?shapeSvg(sh)+'<small>VAR '+String(idx+1).padStart(2,'0')+' · '+sh.low+'fr</small>':''):'')+'<span class="edit-shape">↔ Posição</span>';b.querySelector('strong').append(capoLabel(c),degreeBadge(c));
-  let timer,removed=false,long=false;
-  b.addEventListener('pointerdown',e=>{if(e.target.closest('.edit-shape'))return;removed=false;long=false;timer=setTimeout(()=>{long=true;openExplorer(c,wrap)},650)});
-  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(timer)));
-  b.onclick=e=>{if(e.target.closest('.edit-shape')){e.stopPropagation();openExplorer(c,wrap,j=>{seq[i]={...c,[instrument==='piano'?'pianoShape':'shape']:j};save();renderSeq()});return}if(!removed&&!long)play(c)};
+  b.dataset.seqIndex=String(i);
+  let long=false;
+  b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.target.closest('.edit-shape')||e.target.closest('.chord-remove'))return;long=false;delete b.dataset.dragged;const d={source:b,chord:c,pointerId:e.pointerId,x:e.clientX,y:e.clientY,dragging:false,long:false,target:null,after:false,timer:null};d.timer=setTimeout(()=>{if(seqDragState===d&&!d.dragging){long=true;d.long=true;openExplorer(c,wrap)}},650);seqDragState=d});
+  b.onclick=e=>{if(e.target.closest('.edit-shape')){e.stopPropagation();openExplorer(c,wrap,j=>{seq[i]={...c,[instrument==='piano'?'pianoShape':'shape']:j};save();renderSeq()});return}if(b.dataset.dragged){delete b.dataset.dragged;return}if(b.dataset.longpress){delete b.dataset.longpress;return}if(!long)play(c);long=false};
   b.oncontextmenu=e=>{e.preventDefault();seq.splice(i,1);save();renderSeq()};
   wrap.append(b);
   const remove=document.createElement('button');remove.type='button';remove.className='chord-remove';remove.textContent='×';remove.title='Apagar '+c.n;remove.setAttribute('aria-label','Apagar '+c.n);
-  remove.addEventListener('pointerdown',e=>e.stopPropagation());
-  remove.onclick=e=>{e.preventDefault();e.stopPropagation();seq.splice(i,1);save();renderSeq()};
+  remove.addEventListener('pointerdown',e=>{e.stopPropagation();if(seqDragState){clearTimeout(seqDragState.timer);seqDragState=null}});
+  const deleteThisChord=()=>{const at=seq.indexOf(c);if(at<0)return;seq.splice(at,1);save();renderSeq()};
+  remove.addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();remove.dataset.deletedByPointer='true';deleteThisChord()});
+  remove.onclick=e=>{e.preventDefault();e.stopPropagation();if(remove.dataset.deletedByPointer){delete remove.dataset.deletedByPointer;return}deleteThisChord()};
   wrap.append(remove);
   const pop=document.createElement('div');pop.className='shape-pop';wrap.append(pop);(targets.get(c.rowId)||targets.get(sectionRows[0].id)).append(wrap);
  });
@@ -866,15 +935,14 @@ function renderSeq(){
  });
  const customBtn=document.createElement('button');customBtn.type='button';customBtn.textContent='Autre…';customBtn.onclick=()=>insertSection('');menu.append(customBtn);
  toggle.onclick=()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))};
- tools.append(toggle,menu);holder.append(tools);
+ tools.append(toggle,bpmControlElement,soundPickerElement,menu);holder.append(tools);
 
 }
 $('shapeView').onchange=renderSeq;
-$('loopToggle').onclick=()=>{loopEnabled=!loopEnabled;$('loopToggle').setAttribute('aria-pressed',String(loopEnabled));$('loopToggle').textContent=loopEnabled?'↻ Loop ON':'↻ Loop OFF';save()};
 $('play').onclick=async()=>{
  if(playing){stopPlay();return}if(!seq.length){$('status').textContent='Adiciona pelo menos um acorde.';return}
  ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();if(playing)return;
- playing=true;const k=++token;$('play').textContent='■ Stop';transportNext=ctx.currentTime+.06;transportIndex=0;
+ playing=true;const k=++token;$('play').textContent='■';$('play').title='Stop';$('play').setAttribute('aria-label','Stop');transportNext=ctx.currentTime+.06;transportIndex=0;
  function tick(){
   if(!playing||k!==token)return;
   while(transportNext<ctx.currentTime+.15){
@@ -888,13 +956,12 @@ $('play').onclick=async()=>{
  }
  tick();transportTimer=setInterval(tick,25);
 };
-$('undo').onclick=()=>{seq.pop();save();renderSeq()};$('clear').onclick=()=>{seq=[];save();renderSeq()};$('bpm').onchange=save;$('bars').onchange=save;$('sound').onchange=save;try{let s=JSON.parse(localStorage.getItem('chordflow-v5-draft')||localStorage.getItem('chordflow-v1'));if(s){root=s.root;minor=s.minor;seq=legacyProgression(s.sections,s.seq);normalizeRows(s.sectionRows);custom=s.custom||null;$('shapeView').value=s.shapeView||'guitar';$('bpm').value=s.bpm||70;$('bars').value=s.bars||'1';loopEnabled=s.loopEnabled!==false;$('loopToggle').textContent=loopEnabled?'↻ Loop ON':'↻ Loop OFF';$('loopToggle').setAttribute('aria-pressed',String(loopEnabled));$('sound').value=s.sound||'guitar'}}catch(e){}setInstrument(instrument,false);render();renderSongs();
+$('clear').onclick=()=>{seq=[];save();renderSeq()};$('bpm').onchange=save;$('bars').onchange=save;$('sound').onchange=save;try{let s=JSON.parse(localStorage.getItem('chordflow-v5-draft')||localStorage.getItem('chordflow-v1'));if(s){root=s.root;minor=s.minor;seq=legacyProgression(s.sections,s.seq);normalizeRows(s.sectionRows);custom=s.custom||null;$('shapeView').value='guitar';$('bpm').value=s.bpm||70;$('bars').value='1';loopEnabled=true;$('loopToggle').textContent=loopEnabled?'↻ Loop ON':'↻ Loop OFF';$('loopToggle').setAttribute('aria-pressed',String(loopEnabled));$('sound').value=s.sound||'guitar'}}catch(e){}setInstrument(instrument,false);render();renderSongs();
 const shareVersion=1;
 function shareState(){const compact=arr=>arr.map(c=>({r:c.r,q:c.q,shape:getShape(c),...(Number.isInteger(c.pianoShape)?{pianoShape:c.pianoShape}:{}),...(c.rowId?{rowId:c.rowId}:{})}));return {v:shareVersion,name:$('currentSong').textContent.split(' ·')[0],root,minor,seq:compact(seq),sectionRows:copyRows(),bpm:Number($('bpm').value),sound:$('sound').value}}
 function encodeShare(obj){const bytes=new TextEncoder().encode(JSON.stringify(obj));let bin='';for(const b of bytes)bin+=String.fromCharCode(b);return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function decodeShare(raw){if(raw.length>16000)throw Error('Link demasiado grande');const b64=raw.replace(/-/g,'+').replace(/_/g,'/');const bin=atob(b64);return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))}
 function validShare(x){return x&&x.v===1&&typeof x.name==='string'&&x.name.length<=80&&Number.isInteger(x.root)&&x.root>=0&&x.root<12&&typeof x.minor==='boolean'&&Array.isArray(x.seq)&&x.seq.length<=150&&x.seq.every(c=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<12&&typeof c.q==='string'&&Object.hasOwn(patterns,c.q))&&Number.isFinite(x.bpm)&&x.bpm>=40&&x.bpm<=200&&['guitar','sine','triangle'].includes(x.sound)}
-$('shareSong').onclick=()=>{const state=shareState();if(!state.seq.length){$('status').textContent='Adiciona pelo menos um acorde antes de partilhar.';return}const url=new URL(location.href);url.hash='song='+encodeShare(state);$('shareLink').value=url.href;$('shareInfo').textContent='Qualquer pessoa com este link pode ver e ouvir esta versão. Não é uma ligação automática a futuras alterações.';$('shareDialog').showModal()};
 $('copyShare').onclick=async()=>{try{await navigator.clipboard.writeText($('shareLink').value);$('shareInfo').textContent='Link copiado! Podes enviar por WhatsApp.'}catch(e){$('shareLink').select();$('shareInfo').textContent='Seleciona o endereço e copia manualmente.'}};
 $('nativeShare').onclick=async()=>{try{if(navigator.share){await navigator.share({title:$('currentSong').textContent,url:$('shareLink').value})}else{window.open('https://wa.me/?text='+encodeURIComponent($('shareLink').value),'_blank','noopener')}}catch(e){}};
 $('closeShare').onclick=()=>$('shareDialog').close();
@@ -1195,6 +1262,48 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
  main .cards .voicing-info{left:3px!important;right:auto!important}
  main .cards .voicing-plus{right:3px!important;left:auto!important}
  main #outside.cards .custom-wrap>button{height:38px!important;min-height:38px!important}
+}
+
+.progression-panel{margin:12px 0;padding:12px;border:1px solid #344139;border-radius:18px;background:#141a17}
+.progression-panel>#progressionTitle{margin:0 0 8px}
+.progression-panel .character-panel{margin:0 0 10px}.progression-panel .character-panel{margin:0 0 8px;padding:0;border:0;border-radius:0;background:transparent}
+.progression-panel .character-panel>h3{display:none}
+.progression-panel .character-panel{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.progression-panel .character-options{margin:0;gap:4px;flex-wrap:nowrap}
+.progression-panel .character-degrees{margin:0;gap:4px;flex-wrap:nowrap}
+.progression-panel .character-degrees span{padding:5px 8px;border:1px solid transparent;border-radius:7px;font-size:11px;line-height:1.15}
+.progression-panel .character-panel:has(.character-toggle[aria-expanded=true]){flex-wrap:wrap}
+.progression-panel .character-options:has(.character-toggle[aria-expanded=true]){flex-wrap:wrap} #seq .section-tools .sound-picker{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin:0}
+ #seq .section-tools .sound-picker .sound-choice{width:26px;height:26px;min-height:26px;padding:0;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:#101511;opacity:.28;transition:opacity .16s ease,transform .16s ease}
+ #seq .section-tools .sound-picker .sound-choice[aria-pressed=true]{box-shadow:none;background:transparent;color:#101511;opacity:1;transform:scale(1.06)}
+ #seq .section-tools .sound-picker img{display:block;width:26px;height:26px;object-fit:contain;border-radius:9px}
+ #seq .section-tools .sound-picker .black-key{fill:#101511;stroke:none}
+#seq .section-tools .sound-picker .guitar-icon{stroke-width:2.2}
+#seq .row-cards .seq-chord{touch-action:none;cursor:grab}
+#seq .row-cards .seq-chord.is-dragging{opacity:.5;cursor:grabbing}
+#seq .row-cards .seq-chord.drop-before{box-shadow:inset 3px 0 0 var(--lime)}
+#seq .row-cards .seq-chord.drop-after{box-shadow:inset -3px 0 0 var(--lime)}
+#seq .progress-row.drop-active{outline:2px solid var(--lime);outline-offset:1px}
+.header{align-items:center}.header>div:first-child{position:relative;display:flex;align-items:center;min-height:44px}.header>div:first-child h1{line-height:0;margin:0}#currentSong{position:absolute;left:0;top:100%;margin-top:4px;white-space:nowrap}h1 .brand-logo{display:block;width:220px;max-width:70vw;height:auto;object-fit:contain}
+@media(min-width:601px){
+ #seq .progress-row.named-row{position:relative;padding:19px 7px 8px;margin:13px 0;border-radius:10px;overflow:visible}
+ #seq .row-label{position:absolute;top:-8px;left:7px;display:inline-flex;align-items:center;gap:4px;width:max-content;height:25px;padding:0 6px;border:1px solid #42634a;border-radius:7px;background:#111b16;z-index:6;white-space:nowrap}
+ #seq .row-label .row-name{display:inline-flex;align-items:center;padding:0 1px;background:transparent;border:0;color:#a6cba8;font-size:11px;line-height:1}
+ #seq .row-delete{display:inline-flex;align-items:center;justify-content:center;width:13px;height:17px;min-height:0;padding:0;background:transparent;border:0;color:#a6cba8;font-size:12px;line-height:1;opacity:.7}
+ #seq .row-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;align-items:start;min-width:0}
+ #seq .row-cards .voicing-wrap{position:relative;min-width:0;aspect-ratio:1/1.12;height:auto;min-height:0}
+ #seq .row-cards .seq-chord,#seq .row-cards .seq-chord:last-child{display:grid;grid-template-rows:19px minmax(0,1fr) 11px 15px;align-items:center;justify-items:center;gap:2px;width:100%;height:100%;min-height:0;padding:5px 2px 4px;border-radius:9px;overflow:hidden}
+ #seq .row-cards .seq-chord strong{position:relative;width:100%;min-width:0;padding:0 13px;margin:0;text-align:center;white-space:nowrap;font-size:clamp(12px,1.8vw,15px);line-height:16px}
+ #seq .row-cards .seq-chord strong .degree-badge{position:absolute;left:1px;top:50%;transform:translateY(-50%);display:block;width:auto;max-width:none;margin:0;padding:1px 2px;font-size:8px;line-height:10px}
+ #seq .row-cards .seq-chord svg{width:100%;max-width:88px;height:100%;max-height:100%;min-height:0;object-fit:contain;align-self:center}
+ #seq .row-cards .seq-chord small{display:block;width:100%;white-space:nowrap;font-size:8px;line-height:10px}
+ #seq .row-cards .seq-chord .edit-shape{white-space:nowrap;font-size:9px;line-height:12px}
+ #seq .row-cards .chord-remove{position:absolute;z-index:9;right:2px;top:2px;width:17px;height:17px;min-height:0;padding:0;display:grid;place-items:center;background:transparent;border:0;color:#a6cba8;font-size:13px;line-height:1}
+ #seq .row-cards .guitar-diagram-card{grid-template-rows:18px minmax(0,1fr);gap:0;padding:3px 1px 2px;align-items:stretch}
+ #seq .row-cards .guitar-diagram-card>strong{position:relative;z-index:6;align-self:center}
+ #seq .row-cards .guitar-diagram-card>strong .degree-badge{left:5px;top:-3px;transform:none;z-index:7;margin:0;padding:0;border:0;border-radius:0;background:transparent;font-size:10px;line-height:12px;font-weight:700;color:#a6e5ad}
+ #seq .row-cards .guitar-diagram-card>small,#seq .row-cards .guitar-diagram-card>.edit-shape{display:none}
+ #seq .row-cards .guitar-diagram-card>svg{display:block;width:100%;height:100%;max-width:none;max-height:100%;min-height:0;align-self:stretch;justify-self:stretch;overflow:visible;transform:scale(1.2);transform-origin:center}
 }
 </style>
 <script>
