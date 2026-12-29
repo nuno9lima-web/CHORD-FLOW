@@ -1204,6 +1204,112 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
     z-index:4!important;
   }
 }
+
+/* CHORD FLOW — chord library: responsive 3-column grid, rows only as needed */
+@media screen and (max-width:600px){
+  main #basic.cards,
+  main #color.cards,
+  main #outside.cards{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;
+    grid-auto-rows:46px!important;
+    align-items:stretch!important;
+    gap:7px!important;
+  }
+  main #basic.cards .voicing-wrap,
+  main #color.cards .voicing-wrap,
+  main #outside.cards .voicing-wrap{
+    position:relative!important;
+    display:block!important;
+    width:100%!important;
+    height:46px!important;
+    min-height:46px!important;
+    max-height:46px!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  main #basic.cards .voicing-wrap>button:not(.voicing-info):not(.voicing-plus),
+  main #color.cards .voicing-wrap>button:not(.voicing-info):not(.voicing-plus),
+  main #outside.cards .voicing-wrap>button:not(.voicing-info):not(.voicing-plus){
+    position:relative!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    height:46px!important;
+    min-height:46px!important;
+    max-height:46px!important;
+    margin:0!important;
+    padding:0 28px!important;
+    border-radius:11px!important;
+    font-size:clamp(15px,4.2vw,18px)!important;
+    line-height:1!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+  }
+  main #basic.cards .voicing-wrap .voicing-info,
+  main #color.cards .voicing-wrap .voicing-info,
+  main #outside.cards .voicing-wrap .voicing-info{
+    position:absolute!important;
+    left:6px!important;
+    right:auto!important;
+    top:50%!important;
+    bottom:auto!important;
+    transform:translateY(-50%)!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:20px!important;
+    height:25px!important;
+    min-height:25px!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    border-radius:0!important;
+    background:transparent!important;
+    font-size:18px!important;
+    line-height:1!important;
+    z-index:5!important;
+  }
+  main #basic.cards .voicing-wrap .voicing-plus,
+  main #color.cards .voicing-wrap .voicing-plus,
+  main #outside.cards .voicing-wrap .voicing-plus{
+    position:absolute!important;
+    right:6px!important;
+    left:auto!important;
+    top:50%!important;
+    bottom:auto!important;
+    transform:translateY(-50%)!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:20px!important;
+    height:25px!important;
+    min-height:25px!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    border-radius:0!important;
+    background:transparent!important;
+    font-size:23px!important;
+    line-height:1!important;
+    z-index:5!important;
+  }
+  main #basic.cards .voicing-wrap>button .degree-badge,
+  main #color.cards .voicing-wrap>button .degree-badge,
+  main #outside.cards .voicing-wrap>button .degree-badge{
+    display:none!important;
+  }
+  main #outside.cards .custom-wrap,
+  main #outside.cards .custom-wrap>button{
+    height:46px!important;
+    min-height:46px!important;
+    max-height:46px!important;
+  }
+}
+
 </style>
 <script>
 (()=>{
