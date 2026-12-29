@@ -1,4 +1,4 @@
-const CACHE='chordflow-v23';const FILES=['./index.html','./manifest.json','./icon-192.png','./icon-512.png','./guitarra.png','./piano.png','./synth.png','./tigers-lab-logo.png'];
+const CACHE='chordflow-v24';const FILES=['./index.html','./manifest.json','./icon-192.png','./icon-512.png','./guitarra.png','./piano.png','./synth.png','./tigers-lab-logo.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;

@@ -916,7 +916,7 @@ function renderSeq(){
   let long=false;
   b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.target.closest('.edit-shape')||e.target.closest('.chord-remove'))return;long=false;delete b.dataset.dragged;const d={source:b,chord:c,pointerId:e.pointerId,x:e.clientX,y:e.clientY,dragging:false,long:false,target:null,after:false,timer:null};d.timer=setTimeout(()=>{if(seqDragState===d&&!d.dragging){long=true;d.long=true;openExplorer(c,wrap)}},650);seqDragState=d});
   b.onclick=e=>{if(e.target.closest('.edit-shape')){e.stopPropagation();openExplorer(c,wrap,j=>{seq[i]={...c,[instrument==='piano'?'pianoShape':'shape']:j};save();renderSeq()});return}if(b.dataset.dragged){delete b.dataset.dragged;return}if(b.dataset.longpress){delete b.dataset.longpress;return}if(!long)play(c);long=false};
-  b.oncontextmenu=e=>{e.preventDefault();seq.splice(i,1);save();renderSeq()};
+  b.oncontextmenu=e=>{e.preventDefault()};
   wrap.append(b);
   const remove=document.createElement('button');remove.type='button';remove.className='chord-remove';remove.textContent='×';remove.title='Apagar '+c.n;remove.setAttribute('aria-label','Apagar '+c.n);
   remove.addEventListener('pointerdown',e=>{e.stopPropagation();if(seqDragState){clearTimeout(seqDragState.timer);seqDragState=null}});
