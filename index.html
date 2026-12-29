@@ -1310,6 +1310,38 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
   }
 }
 
+
+/* Refinamento visual dos botões ♫ e + — baseado na última grelha aprovada */
+@media screen and (max-width:600px){
+  main #basic.cards .voicing-wrap .voicing-info,
+  main #color.cards .voicing-wrap .voicing-info,
+  main #outside.cards .voicing-wrap .voicing-info,
+  main #basic.cards .voicing-wrap .voicing-plus,
+  main #color.cards .voicing-wrap .voicing-plus,
+  main #outside.cards .voicing-wrap .voicing-plus{
+    width:26px!important;
+    height:29px!important;
+    min-height:29px!important;
+    border-radius:7px!important;
+    background:rgba(17,39,28,.34)!important;
+    border:1px solid rgba(151,213,166,.24)!important;
+    box-shadow:none!important;
+    opacity:.88!important;
+  }
+  main #basic.cards .voicing-wrap .voicing-info,
+  main #color.cards .voicing-wrap .voicing-info,
+  main #outside.cards .voicing-wrap .voicing-info{
+    left:7px!important;
+    font-size:16px!important;
+  }
+  main #basic.cards .voicing-wrap .voicing-plus,
+  main #color.cards .voicing-wrap .voicing-plus,
+  main #outside.cards .voicing-wrap .voicing-plus{
+    right:7px!important;
+    font-size:20px!important;
+  }
+}
+
 </style>
 <script>
 (()=>{
