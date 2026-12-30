@@ -395,6 +395,17 @@ body.vocals-mode{--lime:#b9a5ff;background:radial-gradient(ellipse at 50% 0%,#30
 #seq .section-tools>.section-menu button{height:24px;min-height:24px;padding:4px 7px;border-radius:6px;font-size:10px;line-height:14px;white-space:nowrap;flex:0 0 auto}.voicing-wrap.explore .shape-pop{position:fixed;z-index:100;left:50%;right:auto;top:50%;transform:translate(-50%,-50%);width:min(310px,calc(100vw - 24px));max-width:none;max-height:80vh;overflow-y:auto}
 .piano-mode .shape-add{background:#ffad65;border-color:#795033;color:#24150c}.shape-pop header{gap:8px}.shape-pop header span{flex:1}.shape-add{flex:0 0 28px;width:28px;height:28px;min-height:28px;padding:0!important;display:grid;place-items:center;border:1px solid #536458;border-radius:8px;background:#d8f78d;color:#182016;font-size:20px;font-weight:700;line-height:1}@media(max-width:600px){#seq .shape-option{position:relative}#seq .shape-option .variant-plus{position:absolute;top:3px;right:4px;width:20px;height:20px;display:grid;place-items:center;color:#a6e5ad;font-size:15px;line-height:1;font-weight:700;z-index:2;cursor:pointer}#seq .shape-option .variant-plus:focus-visible{outline:1px solid currentColor;border-radius:4px}}
 @media(max-width:600px){body:not(.piano-mode) #keyPickerTitle,body:not(.piano-mode) #key{display:none}body:not(.piano-mode) #keyPicker{margin-top:32px}body:not(.piano-mode) #basic{margin-top:32px}}
+/* Harmonic substitutions */
+#seq .degree-badge[data-harmonic]{cursor:pointer;pointer-events:auto!important;touch-action:manipulation}
+#harmonic-sub{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:#0009}
+#harmonic-sub[hidden]{display:none}
+#harmonic-sub .hs-panel{width:min(100%,360px);max-height:85vh;overflow:auto;background:#15251d;color:#d2f3dc;border:1px solid #42634a;border-radius:16px;padding:16px;box-shadow:0 12px 40px #0008}
+#harmonic-sub header,#harmonic-sub .hs-item{display:flex;align-items:center;gap:8px}
+#harmonic-sub header{justify-content:space-between;margin-bottom:12px}
+#harmonic-sub button{color:inherit;background:#203d2d;border:1px solid #42634a;border-radius:7px;padding:8px;cursor:pointer}
+#harmonic-sub .hs-item{padding:7px 0;border-top:1px solid #ffffff12}
+#harmonic-sub .hs-item strong{flex:1}
+#harmonic-sub .hs-item button:last-child{color:#d8f78d}
 </style><main><header class="header"><div><h1><img class="brand-logo" src="tigers-lab-logo.png" alt="Tiger's LAB"></h1><div id="currentSong" class="song-name">Nova música</div></div><div class="songs"><button id="songToggle" aria-expanded="false">☰ Músicas ▾</button><div id="songMenu" class="song-menu" hidden></div></div></header><nav class="instrument-switch" aria-label="Instrumento"><button id="modeGuitar" type="button" aria-pressed="true">♬ Guitarra</button><button id="modePiano" type="button" aria-pressed="false">▥ Piano</button><button id="modeVocals" type="button" aria-pressed="false">◉ Vocals</button></nav><section id="vocalApp" hidden aria-label="Vocal harmony"></section><section id="capoPanel" hidden><div class="capo-head"><span>CAPO DA GUITARRA</span><strong id="capoLabel">Sem capo</strong></div><div id="capoButtons" class="capo-buttons"></div><small>Formas de guitarra → notas reais no piano</small></section><h3 id="keyPickerTitle">SELECT YOUR KEY</h3><div class="key-picker" id="keyPicker"><div class="key-families" id="families"></div></div><h3 id="key">IN KEY</h3><div class="cards" id="basic"></div><h3>MORE COLOR</h3><div class="cards" id="color"></div><h3 class="hint">OUTSIDE KEY</h3><div class="cards out" id="outside"></div><p class="degree-legend">I – vii° · Graus harmónicos da tonalidade</p><section class="progression-panel" aria-labelledby="progressionTitle"><h3 id="progressionTitle">YOUR PROGRESSION</h3><section class="character-panel" aria-labelledby="characterTitle"><h3 id="characterTitle">CHARACTER · Harmony guide</h3><div class="character-options" id="characterOptions"></div><div class="character-degrees" id="characterDegrees"></div></section><input type="hidden" id="shapeView" value="guitar"><div class="seq" id="seq"></div><p id="status"></p><div class="controls"><button id="play" type="button" title="Play" aria-label="Play">▶</button><button id="clear" type="button" title="Clear progression" aria-label="Clear progression">🗑︎</button><button id="saveSong" type="button" title="Save" aria-label="Save">🖫︎</button></div><div class="transport-extra"><button id="loopToggle" type="button" hidden aria-pressed="true">↻ Loop ON</button><input id="bars" type="hidden" value="1"><span id="beatDisplay" aria-live="polite"></span></div><label class="section-bpm" title="Beats per minute"><span>BPM</span><input id="bpm" type="number" min="40" max="200" value="70" aria-label="BPM"></label><div id="soundPicker" class="sound-picker" role="group" aria-label="Sound">
  <button type="button" class="sound-choice" data-sound="sine" title="Piano" aria-label="Piano" aria-pressed="false"><img src="piano.png" alt=""></button>
  <button type="button" class="sound-choice" data-sound="guitar" title="Guitar" aria-label="Guitar" aria-pressed="true"><img src="guitarra.png" alt=""></button>
@@ -882,6 +893,39 @@ function renderCustom(){const wrap=document.createElement('div');wrap.className=
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.custom-wrap')&&customOpen){customOpen=false;render()}if(!e.target.closest('.songs'))toggleSongs(false)});
 
 let seqDragState=null;
+// Suggest available chord colors with the same harmonic degree and root.
+function harmonicAlternatives(c){
+ const d=harmonicDegree(c);if(!d)return [];
+ const notes=patterns[c.q]||[];
+ const dim=notes.includes(6),third=notes.includes(3)?'minor':'major';
+ const seventh=notes.includes(11)?11:notes.includes(10)?10:null;
+ return Object.keys(patterns).filter(q=>{
+  const n=patterns[q];if(q===c.q||harmonicDegree(chord(c.r,q))!==d)return false;
+  if((n.includes(3)?'minor':'major')!==third||n.includes(6)!==dim)return false;
+  if(seventh!==null&&(n.includes(11)?11:n.includes(10)?10:null)!==seventh)return false;
+  return true;
+ }).sort((a,b)=>patterns[a].length-patterns[b].length).map(q=>chord(c.r,q));
+}
+function openHarmonicSub(c){
+ const d=harmonicDegree(c);if(!d)return;
+ document.getElementById('harmonic-sub')?.remove();
+ const overlay=document.createElement('div');overlay.id='harmonic-sub';
+ const panel=document.createElement('div');panel.className='hs-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Alternativas harmónicas');
+ const close=()=>{overlay.remove();document.removeEventListener('keydown',esc)};
+ const esc=e=>{if(e.key==='Escape')close()};
+ const head=document.createElement('header'),title=document.createElement('strong');title.textContent=d+' · '+c.n+' · Alternativas';
+ const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Fechar');x.onclick=close;head.append(title,x);panel.append(head);
+ const alternatives=harmonicAlternatives(c);
+ if(!alternatives.length){const p=document.createElement('p');p.textContent='Sem outras variantes disponíveis para este grau.';panel.append(p)}
+ alternatives.forEach(a=>{
+  const row=document.createElement('div');row.className='hs-item';const name=document.createElement('strong');name.textContent=a.n;
+  const listen=document.createElement('button');listen.type='button';listen.textContent='▶';listen.setAttribute('aria-label','Ouvir '+a.n);listen.onclick=()=>{const shapes=shapesFor(a);if(instrument==='guitar'&&shapes.length)playShape(a,0);else play(a)};
+  const replace=document.createElement('button');replace.type='button';replace.textContent='Substituir';replace.onclick=()=>{const i=seq.indexOf(c);if(i<0){close();return}const next={...c,...a,shape:0,pianoShape:0};seq[i]=next;save();renderSeq();$('status').textContent=c.n+' → '+a.n;close()};
+  row.append(name,listen,replace);panel.append(row);
+ });
+ overlay.append(panel);overlay.onclick=e=>{if(e.target===overlay)close()};document.body.append(overlay);document.addEventListener('keydown',esc);x.focus();
+}
+
 function renderSeq(){
  if(!window.seqDragListeners){
   window.seqDragListeners=true;
@@ -918,7 +962,7 @@ function renderSeq(){
   const wrap=document.createElement('div');wrap.className='voicing-wrap';
   const b=document.createElement('button');b.className='seq-chord';if(instrument!=='piano'&&$('shapeView').value==='guitar')b.classList.add('guitar-diagram-card');b.type='button';
   const list=shapesFor(c),idx=getShape(c),sh=list[idx];
-  const pi=pianoIndex(c),pv=pianoVoicings(c)[pi];b.innerHTML='<strong></strong>'+($('shapeView').value==='guitar'?(instrument==='piano'?pianoSvg(pv)+'<small>VAR '+String(pi+1).padStart(2,'0')+' · '+pv.label+'</small>':sh?shapeSvg(sh)+'<small>VAR '+String(idx+1).padStart(2,'0')+' · '+sh.low+'fr</small>':''):'')+'<span class="edit-shape">↔ Posição</span>';b.querySelector('strong').append(capoLabel(c),degreeBadge(c));
+  const pi=pianoIndex(c),pv=pianoVoicings(c)[pi];b.innerHTML='<strong></strong>'+($('shapeView').value==='guitar'?(instrument==='piano'?pianoSvg(pv)+'<small>VAR '+String(pi+1).padStart(2,'0')+' · '+pv.label+'</small>':sh?shapeSvg(sh)+'<small>VAR '+String(idx+1).padStart(2,'0')+' · '+sh.low+'fr</small>':''):'')+'<span class="edit-shape">↔ Posição</span>';b.querySelector('strong').append(capoLabel(c),degreeBadge(c));const hb=b.querySelector('.degree-badge');if(hb){hb.dataset.harmonic='1';hb.setAttribute('role','button');hb.setAttribute('tabindex','0');hb.setAttribute('aria-label','Alternativas para '+harmonicDegree(c));const open=e=>{e.preventDefault();e.stopPropagation();openHarmonicSub(c)};hb.addEventListener('pointerdown',e=>e.stopPropagation());hb.addEventListener('touchstart',e=>e.stopPropagation());hb.addEventListener('click',open);hb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open(e)})}
   b.dataset.seqIndex=String(i);
   let long=false;
   b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.target.closest('.edit-shape')||e.target.closest('.chord-remove'))return;long=false;delete b.dataset.dragged;const d={source:b,chord:c,pointerId:e.pointerId,x:e.clientX,y:e.clientY,dragging:false,long:false,target:null,after:false,timer:null};seqDragState=d});
