@@ -316,6 +316,15 @@ body.vocals-mode{--lime:#b9a5ff;background:radial-gradient(ellipse at 50% 0%,#30
 
 
 /* v47 — mobile guitar progression only; picker and piano untouched. */
+/* Mobile guitar: use the section width for four larger chords. */
+@media(max-width:600px){
+ #seq:has(.named-row .guitar-diagram-card){padding-inline:3px!important}
+ #seq .progress-row.named-row:has(.guitar-diagram-card){padding-inline:3px!important}
+ #seq .progress-row.named-row:has(.guitar-diagram-card) .row-cards{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
+ #seq .progress-row.named-row:has(.guitar-diagram-card) .guitar-diagram-card>strong{font-size:clamp(10px,2.9vw,16px)!important}
+ #seq .progress-row.named-row:has(.guitar-diagram-card) .guitar-diagram-card>svg{transform:scale(1.34)!important}
+}
+
 @media (max-width:600px){
  #seq .row-cards .seq-chord.guitar-diagram-card,
  #seq .row-cards .seq-chord.guitar-diagram-card:last-child{
