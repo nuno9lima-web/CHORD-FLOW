@@ -1402,6 +1402,16 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
  main .cards .voicing-info{left:4px!important;right:auto!important}
  main .cards .voicing-plus{right:4px!important;left:auto!important}
 }
+
+/* Desktop: mobile card rhythm, scaled to the wider canvas. */
+@media (min-width:601px){
+ main #basic.cards,main #color.cards,main #outside.cards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+ main #basic.cards .voicing-wrap,main #color.cards .voicing-wrap,main #outside.cards .voicing-wrap{position:relative!important;min-width:0!important}
+ main .cards .voicing-wrap>button.voicing-info,main .cards .voicing-wrap>button.voicing-plus{position:absolute!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:24px!important;height:28px!important;min-height:28px!important;padding:0!important;display:grid!important;place-items:center!important;border-radius:7px!important;line-height:1!important;z-index:5!important}
+ main .cards .voicing-wrap>button.voicing-info{left:6px!important;right:auto!important}
+ main .cards .voicing-wrap>button.voicing-plus{right:6px!important;left:auto!important}
+ main .cards .voicing-wrap>button:not(.voicing-info):not(.voicing-plus){padding-left:34px!important;padding-right:34px!important}
+}
 </style>
 <script>
 (()=>{
