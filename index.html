@@ -406,6 +406,13 @@ body.vocals-mode{--lime:#b9a5ff;background:radial-gradient(ellipse at 50% 0%,#30
 #harmonic-sub .hs-item{padding:7px 0;border-top:1px solid #ffffff12}
 #harmonic-sub .hs-item strong{flex:1}
 #harmonic-sub .hs-item button:last-child{color:#d8f78d}
+#harmonic-sub .hs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#harmonic-sub .hs-item{min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px 4px;border:1px solid #42634a;border-radius:8px;text-align:center}
+#harmonic-sub .hs-item strong{grid-column:1/-1;overflow-wrap:anywhere}
+#harmonic-sub .hs-item button{min-width:0;padding:5px 2px;font-size:10px}
+#harmonic-sub .hs-item button:last-child{font-size:0}
+#harmonic-sub .hs-item button:last-child::after{content:'↺';font-size:14px}
+
 </style><main><header class="header"><div><h1><img class="brand-logo" src="tigers-lab-logo.png" alt="Tiger's LAB"></h1><div id="currentSong" class="song-name">Nova música</div></div><div class="songs"><button id="songToggle" aria-expanded="false">☰ Músicas ▾</button><div id="songMenu" class="song-menu" hidden></div></div></header><nav class="instrument-switch" aria-label="Instrumento"><button id="modeGuitar" type="button" aria-pressed="true">♬ Guitarra</button><button id="modePiano" type="button" aria-pressed="false">▥ Piano</button><button id="modeVocals" type="button" aria-pressed="false">◉ Vocals</button></nav><section id="vocalApp" hidden aria-label="Vocal harmony"></section><section id="capoPanel" hidden><div class="capo-head"><span>CAPO DA GUITARRA</span><strong id="capoLabel">Sem capo</strong></div><div id="capoButtons" class="capo-buttons"></div><small>Formas de guitarra → notas reais no piano</small></section><h3 id="keyPickerTitle">SELECT YOUR KEY</h3><div class="key-picker" id="keyPicker"><div class="key-families" id="families"></div></div><h3 id="key">IN KEY</h3><div class="cards" id="basic"></div><h3>MORE COLOR</h3><div class="cards" id="color"></div><h3 class="hint">OUTSIDE KEY</h3><div class="cards out" id="outside"></div><p class="degree-legend">I – vii° · Graus harmónicos da tonalidade</p><section class="progression-panel" aria-labelledby="progressionTitle"><h3 id="progressionTitle">YOUR PROGRESSION</h3><section class="character-panel" aria-labelledby="characterTitle"><h3 id="characterTitle">CHARACTER · Harmony guide</h3><div class="character-options" id="characterOptions"></div><div class="character-degrees" id="characterDegrees"></div></section><input type="hidden" id="shapeView" value="guitar"><div class="seq" id="seq"></div><p id="status"></p><div class="controls"><button id="play" type="button" title="Play" aria-label="Play">▶</button><button id="clear" type="button" title="Clear progression" aria-label="Clear progression">🗑︎</button><button id="saveSong" type="button" title="Save" aria-label="Save">🖫︎</button></div><div class="transport-extra"><button id="loopToggle" type="button" hidden aria-pressed="true">↻ Loop ON</button><input id="bars" type="hidden" value="1"><span id="beatDisplay" aria-live="polite"></span></div><label class="section-bpm" title="Beats per minute"><span>BPM</span><input id="bpm" type="number" min="40" max="200" value="70" aria-label="BPM"></label><div id="soundPicker" class="sound-picker" role="group" aria-label="Sound">
  <button type="button" class="sound-choice" data-sound="sine" title="Piano" aria-label="Piano" aria-pressed="false"><img src="piano.png" alt=""></button>
  <button type="button" class="sound-choice" data-sound="guitar" title="Guitar" aria-label="Guitar" aria-pressed="true"><img src="guitarra.png" alt=""></button>
@@ -915,15 +922,15 @@ function openHarmonicSub(c){
  const esc=e=>{if(e.key==='Escape')close()};
  const head=document.createElement('header'),title=document.createElement('strong');title.textContent=d+' · '+c.n+' · Alternativas';
  const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Fechar');x.onclick=close;head.append(title,x);panel.append(head);
- const alternatives=harmonicAlternatives(c);
+ const alternatives=harmonicAlternatives(c).slice(0,9);const grid=document.createElement('div');grid.className='hs-grid';
  if(!alternatives.length){const p=document.createElement('p');p.textContent='Sem outras variantes disponíveis para este grau.';panel.append(p)}
  alternatives.forEach(a=>{
   const row=document.createElement('div');row.className='hs-item';const name=document.createElement('strong');name.textContent=a.n;
   const listen=document.createElement('button');listen.type='button';listen.textContent='▶';listen.setAttribute('aria-label','Ouvir '+a.n);listen.onclick=()=>{const shapes=shapesFor(a);if(instrument==='guitar'&&shapes.length)playShape(a,0);else play(a)};
   const replace=document.createElement('button');replace.type='button';replace.textContent='Substituir';replace.onclick=()=>{const i=seq.indexOf(c);if(i<0){close();return}const next={...c,...a,shape:0,pianoShape:0};seq[i]=next;save();renderSeq();$('status').textContent=c.n+' → '+a.n;close()};
-  row.append(name,listen,replace);panel.append(row);
+  row.append(name,listen,replace);grid.append(row);
  });
- overlay.append(panel);overlay.onclick=e=>{if(e.target===overlay)close()};document.body.append(overlay);document.addEventListener('keydown',esc);x.focus();
+ panel.append(grid);overlay.append(panel);overlay.onclick=e=>{if(e.target===overlay)close()};document.body.append(overlay);document.addEventListener('keydown',esc);x.focus();
 }
 
 function renderSeq(){
