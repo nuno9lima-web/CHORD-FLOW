@@ -379,8 +379,8 @@ body.vocals-mode{--lime:#b9a5ff;background:radial-gradient(ellipse at 50% 0%,#30
 .progression-panel .character-options{margin:0;gap:4px;flex-wrap:nowrap}
 .progression-panel .character-degrees{margin:0;gap:4px;flex-wrap:nowrap}
 .progression-panel .character-degrees span{padding:5px 8px;border:1px solid transparent;border-radius:7px;font-size:11px;line-height:1.15}
-.progression-panel .character-panel:has(.character-options>button[aria-expanded=true]){flex-wrap:wrap}
-.progression-panel .character-options:has(.character-options>button[aria-expanded=true]){flex-wrap:wrap} #seq .section-tools .sound-picker{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin:0}
+.progression-panel .character-panel:has(.character-options>button[aria-expanded=true]){flex-wrap:wrap;min-width:0}
+.progression-panel .character-options:has(.character-options>button[aria-expanded=true]){flex:0 0 100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;flex-wrap:wrap} #seq .section-tools .sound-picker{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin:0}
  #seq .section-tools .sound-picker .sound-choice{width:26px;height:26px;min-height:26px;padding:0;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:#101511;opacity:.28;transition:opacity .16s ease,transform .16s ease}
  #seq .section-tools .sound-picker .sound-choice[aria-pressed=true]{box-shadow:none;background:transparent;color:#101511;opacity:1;transform:scale(1.06)}
  #seq .section-tools .sound-picker img{display:block;width:26px;height:26px;object-fit:contain;border-radius:9px}
@@ -1347,8 +1347,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 .progression-panel .character-options{margin:0;gap:4px;flex-wrap:nowrap}
 .progression-panel .character-degrees{margin:0;gap:4px;flex-wrap:nowrap}
 .progression-panel .character-degrees span{padding:5px 8px;border:1px solid transparent;border-radius:7px;font-size:11px;line-height:1.15}
-.progression-panel .character-panel:has(.character-options>button[aria-expanded=true]){flex-wrap:wrap}
-.progression-panel .character-options:has(.character-options>button[aria-expanded=true]){flex-wrap:wrap} #seq .section-tools .sound-picker{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin:0}
+.progression-panel .character-panel:has(.character-options>button[aria-expanded=true]){flex-wrap:wrap;min-width:0}
+.progression-panel .character-options:has(.character-options>button[aria-expanded=true]){flex:0 0 100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;flex-wrap:wrap} #seq .section-tools .sound-picker{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin:0}
  #seq .section-tools .sound-picker .sound-choice{width:26px;height:26px;min-height:26px;padding:0;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:#101511;opacity:.28;transition:opacity .16s ease,transform .16s ease}
  #seq .section-tools .sound-picker .sound-choice[aria-pressed=true]{box-shadow:none;background:transparent;color:#101511;opacity:1;transform:scale(1.06)}
  #seq .section-tools .sound-picker img{display:block;width:26px;height:26px;object-fit:contain;border-radius:9px}
