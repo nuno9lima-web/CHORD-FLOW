@@ -494,6 +494,20 @@ function renderCharacter(){
  const shown=characterOptionsExpanded?characters.map((v,i)=>({v,i})):[{v:info,i:characterIndex}];
  [$('characterOptions'),$('characterOptionsTop')].filter(Boolean).forEach(options=>{
   options.replaceChildren();
+  const panel=options.closest('.character-panel');
+  options.dataset.expanded=String(characterOptionsExpanded);
+  if(panel) panel.dataset.menuExpanded=String(characterOptionsExpanded);
+  // Grid has no intrinsic row width: long mood lists cannot widen the page.
+  if(characterOptionsExpanded){
+   options.style.setProperty('display','grid','important');
+   options.style.setProperty('grid-template-columns','repeat(auto-fit,minmax(min(100%,74px),1fr))','important');
+   options.style.setProperty('width','100%','important');
+   options.style.setProperty('max-width','100%','important');
+   options.style.setProperty('min-width','0','important');
+   options.style.setProperty('gap','4px','important');
+  }else{
+   ['display','grid-template-columns','width','max-width','min-width','gap'].forEach(p=>options.style.removeProperty(p));
+  }
   shown.forEach(({v,i})=>{const b=document.createElement('button');b.type='button';b.textContent=v.icon+' '+v.name;b.setAttribute('aria-pressed',String(i===characterIndex));if(i===characterIndex){b.setAttribute('aria-expanded',String(characterOptionsExpanded));b.setAttribute('aria-label',v.name+' — alterar caráter');}b.onclick=()=>{if(i===characterIndex){characterOptionsExpanded=!characterOptionsExpanded;}else{characterIndex=i;characterOptionsExpanded=false;try{localStorage.setItem('chordflow-character',String(i))}catch(e){}}renderCharacter()};options.append(b)});
  });
  const scale=(minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]).map(x=>(x+root)%12);
@@ -1411,6 +1425,13 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
  main .cards .voicing-wrap>button.voicing-plus{right:6px!important;left:auto!important}
  main .cards .voicing-wrap>button:not(.voicing-info):not(.voicing-plus){padding-left:34px!important;padding-right:34px!important}
 }
+
+/* B1.1 menu overflow fix v2: explicitly bound both linked mood menus */
+main,.progression-panel{width:100%;min-width:0}
+.character-panel[data-menu-expanded="true"]{display:block!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+.character-options[data-expanded="true"]{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,74px),1fr))!important;grid-auto-flow:row!important;gap:4px!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+.character-options[data-expanded="true"]>button{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;padding:5px 3px!important;line-height:1.15!important;text-align:center!important}
+.character-panel[data-menu-expanded="true"]>.character-degrees{margin-top:5px!important}
 </style>
 <script>
 (()=>{
