@@ -752,42 +752,77 @@ function renderVocals(){
 }
 function setInstrument(mode,redraw=true){if(mode!=='guitar'){stopTuner();$('tunerPanel').hidden=true;$('tunerToggle').setAttribute('aria-expanded','false')}instrument=mode;$('vocalApp').hidden=mode!=='vocals';document.body.classList.toggle('vocals-mode',mode==='vocals');$('modeVocals').setAttribute('aria-pressed',String(mode==='vocals'));if(mode==='vocals')renderVocals();updateCapo();document.body.classList.toggle('piano-mode',mode==='piano');$('modeGuitar').setAttribute('aria-pressed',String(mode==='guitar'));$('modePiano').setAttribute('aria-pressed',String(mode==='piano'));try{localStorage.setItem('chordflow-instrument',mode)}catch(e){}document.querySelectorAll('.voicing-wrap.explore').forEach(w=>w.classList.remove('explore'));if(redraw)render()}
 $('modeVocals').onclick=()=>setInstrument('vocals');$('modeGuitar').onclick=()=>setInstrument('guitar');$('modePiano').onclick=()=>setInstrument('piano');
-const tunerState={stream:null,raf:0,ctx:null,analyser:null,data:null};
+const tunerState={stream:null,raf:0,ctx:null,analyser:null,data:null,selectedMidi:null,lastMidi:null,stable:[],lastHz:0};
 function tunerPitch(buf,sr){
- const size=buf.length;let rms=0;for(let i=0;i<size;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/size);if(rms<.006)return null;
- // YIN difference function: avoids the autocorrelation bias toward low notes.
- const minLag=Math.max(2,Math.floor(sr/1200)),maxLag=Math.min(Math.floor(sr/65),Math.floor(size*.45));
- const diff=new Float32Array(maxLag+1);let running=0;
- for(let lag=1;lag<=maxLag;lag++){
-  let sum=0;for(let i=0;i<size-maxLag;i++){const d=buf[i]-buf[i+lag];sum+=d*d}
-  diff[lag]=sum;running+=sum;
+ const n=buf.length;let energy=0;for(let i=0;i<n;i++)energy+=buf[i]*buf[i];if(Math.sqrt(energy/n)<.004)return null;
+ // YIN: difference function followed by the cumulative mean normalized difference.
+ const minTau=Math.max(2,Math.floor(sr/400)),maxTau=Math.min(Math.floor(sr/70),Math.floor(n*.72));
+ const diff=new Float64Array(maxTau+1),cmnd=new Float64Array(maxTau+1);let cumulative=0;
+ for(let tau=1;tau<=maxTau;tau++){
+  let sum=0;for(let i=0;i<n-maxTau;i++){const d=buf[i]-buf[i+tau];sum+=d*d}
+  diff[tau]=sum;cumulative+=sum;cmnd[tau]=cumulative?sum*tau/cumulative:1;
  }
- let chosen=-1,cmnd=1;
- for(let lag=minLag;lag<=maxLag;lag++){
-  cmnd=running>0?diff[lag]*lag/(running):1;
-  if(cmnd<.16){while(lag+1<=maxLag&&diff[lag+1]<diff[lag])lag++;chosen=lag;break}
+ let tau=-1;
+ for(let t=minTau;t<=maxTau;t++){
+  if(cmnd[t]<.13){while(t+1<=maxTau&&cmnd[t+1]<cmnd[t])t++;tau=t;break}
  }
- if(chosen<0)return null;
- // Parabolic interpolation improves the cents display between sample lags.
- const a=diff[chosen-1]||diff[chosen],b=diff[chosen],c=diff[chosen+1]||b;
- const denom=2*(2*b-a-c),offset=denom?(a-c)/denom:0;
- const period=chosen+Math.max(-.5,Math.min(.5,offset));
- return sr/period;
+ if(tau<0)return null;
+ const x=cmnd[tau-1]??cmnd[tau],y=cmnd[tau],z=cmnd[tau+1]??y,den=2*(2*y-x-z);
+ const shift=den?(x-z)/den:0,period=tau+Math.max(-.5,Math.min(.5,shift));
+ const hz=sr/period;return hz>=70&&hz<=400?hz:null;
 }
 function tunerFrame(){
  if(!tunerState.analyser)return;
  tunerState.analyser.getFloatTimeDomainData(tunerState.data);
  const hz=tunerPitch(tunerState.data,tunerState.ctx.sampleRate);
- if(hz){const midi=69+12*Math.log2(hz/440),near=Math.round(midi),cents=Math.round((midi-near)*100),names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];const note=names[(near%12+12)%12]+(Math.floor(near/12)-1);$('tunerNote').textContent=note;$('tunerCents').textContent=(cents>0?'+':'')+cents+' cents · '+hz.toFixed(1)+' Hz';$('tunerNeedle').style.transform='translateX(-50%) rotate('+Math.max(-65,Math.min(65,cents*1.3))+'deg)';const tuned=Math.abs(cents)<=5;$('tunerNeedle').style.background=tuned?'#d8fa87':'#fff';$('tunerStatus').textContent=tuned?'✓ AFINADA':cents<0?'AFINAÇÃO BAIXA · APERTA A CORDA':'AFINAÇÃO ALTA · SOLTA A CORDA';$('tunerStatus').classList.toggle('in-tune',tuned);document.querySelectorAll('#tunerStrings button').forEach(b=>b.classList.toggle('active',Number(b.dataset.midi)===near))}else{$('tunerCents').textContent='A ouvir… toca uma corda de cada vez';$('tunerStatus').textContent='A OUVIR';}
+ if(hz){
+  tunerState.stable.push(hz);if(tunerState.stable.length>5)tunerState.stable.shift();
+  const sorted=[...tunerState.stable].sort((a,b)=>a-b),smooth=sorted[Math.floor(sorted.length/2)];
+  const midi=69+12*Math.log2(smooth/440),near=Math.round(midi),names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+  const target=tunerState.selectedMidi??near,targetHz=440*2**((target-69)/12),cents=Math.round(1200*Math.log2(smooth/targetHz));
+  const note=names[(target%12+12)%12]+(Math.floor(target/12)-1);
+  $('tunerNote').textContent=names[(near%12+12)%12]+(Math.floor(near/12)-1);
+  $('tunerCents').textContent=(cents>0?'+':'')+cents+' cents · '+smooth.toFixed(1)+' Hz · alvo '+note;
+  $('tunerNeedle').style.transform='translateX(-50%) rotate('+Math.max(-65,Math.min(65,cents*1.3))+'deg)';
+  const tuned=Math.abs(cents)<=5;
+  $('tunerNeedle').style.background=tuned?'#d8fa87':'#fff';
+  $('tunerStatus').textContent=tuned?'✓ AFINADA':cents<0?'BAIXA · APERTA A CORDA':'ALTA · SOLTA A CORDA';
+  $('tunerStatus').classList.toggle('in-tune',tuned);
+  if(tunerState.selectedMidi===null){document.querySelectorAll('#tunerStrings button').forEach(el=>el.classList.toggle('active',Number(el.dataset.midi)===near))}
+ }else{
+  tunerState.stable.length=0;
+  $('tunerCents').textContent='A ouvir… toca uma corda de cada vez';
+  $('tunerStatus').textContent='À ESCUTA';
+ }
  tunerState.raf=requestAnimationFrame(tunerFrame);
 }
 async function startTuner(){
- try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Microfone indisponível. Abre a aplicação em HTTPS.');tunerState.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});tunerState.ctx=new(window.AudioContext||window.webkitAudioContext)();await tunerState.ctx.resume();tunerState.analyser=tunerState.ctx.createAnalyser();tunerState.analyser.fftSize=4096;tunerState.data=new Float32Array(tunerState.analyser.fftSize);tunerState.ctx.createMediaStreamSource(tunerState.stream).connect(tunerState.analyser);$('tunerStart').disabled=true;$('tunerStop').disabled=false;$('tunerCents').textContent='A ouvir…';tunerFrame()}catch(e){$('tunerCents').textContent=e.message||'Não foi possível aceder ao microfone.';stopTuner()}
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('Microfone indisponível. Usa o site em HTTPS.');
+  stopTuner();tunerState.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
+  tunerState.ctx=new(window.AudioContext||window.webkitAudioContext)();await tunerState.ctx.resume();
+  const source=tunerState.ctx.createMediaStreamSource(tunerState.stream),filter=tunerState.ctx.createBiquadFilter();
+  filter.type='highpass';filter.frequency.value=65;filter.Q.value=.7;
+  tunerState.analyser=tunerState.ctx.createAnalyser();tunerState.analyser.fftSize=8192;tunerState.analyser.smoothingTimeConstant=0;
+  tunerState.data=new Float32Array(tunerState.analyser.fftSize);source.connect(filter).connect(tunerState.analyser);
+  tunerState.stable=[];$('tunerStart').disabled=true;$('tunerStop').disabled=false;
+  $('tunerCents').textContent='A ouvir…';$('tunerStatus').textContent='À ESCUTA';tunerFrame();
+ }catch(e){$('tunerCents').textContent=e.message||'Não foi possível aceder ao microfone.';stopTuner()}
 }
-function stopTuner(){cancelAnimationFrame(tunerState.raf);tunerState.stream?.getTracks().forEach(t=>t.stop());tunerState.stream=null;tunerState.analyser=null;if(tunerState.ctx){tunerState.ctx.close().catch(()=>{});tunerState.ctx=null}$('tunerStart').disabled=false;$('tunerStop').disabled=true;$('tunerNeedle').style.left='50%';$('tunerNote').textContent='—'}
+function stopTuner(){
+ cancelAnimationFrame(tunerState.raf);tunerState.stream?.getTracks().forEach(t=>t.stop());tunerState.stream=null;tunerState.analyser=null;tunerState.stable=[];
+ if(tunerState.ctx){tunerState.ctx.close().catch(()=>{});tunerState.ctx=null}
+ $('tunerStart').disabled=false;$('tunerStop').disabled=true;$('tunerNeedle').style.transform='translateX(-50%) rotate(0deg)';$('tunerNote').textContent='—';
+}
 $('tunerToggle').onclick=()=>{const open=$('tunerPanel').hidden;$('tunerPanel').hidden=!open;$('tunerToggle').setAttribute('aria-expanded',String(open));if(!open)stopTuner()};
 $('tunerClose').onclick=()=>{$('tunerPanel').hidden=true;$('tunerToggle').setAttribute('aria-expanded','false');stopTuner()};
-$('tunerStart').onclick=startTuner;$('tunerStop').onclick=stopTuner;$('tunerStrings').querySelectorAll('button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tunerStrings button').forEach(x=>x.classList.toggle('active',x===b));$('tunerStatus').textContent='CORDA '+b.textContent.trim()+' · MODO AUTOMÁTICO DE NOTA'});
+$('tunerStart').onclick=startTuner;$('tunerStop').onclick=stopTuner;
+$('tunerStrings').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ const chosen=Number(b.dataset.midi);tunerState.selectedMidi=tunerState.selectedMidi===chosen?null:chosen;
+ document.querySelectorAll('#tunerStrings button').forEach(x=>x.classList.toggle('active',Number(x.dataset.midi)===tunerState.selectedMidi));
+ $('tunerStatus').textContent=tunerState.selectedMidi===null?'MODO CROMÁTICO · TODAS AS NOTAS':'CORDA '+b.textContent.trim()+' · AFINAÇÃO ALVO';
+});
+
 
 
 function guitar(freq,t,d,level){
