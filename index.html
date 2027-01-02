@@ -778,11 +778,21 @@ function tunerFrame(){
  if(hz){
   tunerState.stable.push(hz);if(tunerState.stable.length>5)tunerState.stable.shift();
   const sorted=[...tunerState.stable].sort((a,b)=>a-b),smooth=sorted[Math.floor(sorted.length/2)];
-  const midi=69+12*Math.log2(smooth/440),near=Math.round(midi),names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
-  const target=tunerState.selectedMidi??near,targetHz=440*2**((target-69)/12),cents=Math.round(1200*Math.log2(smooth/targetHz));
+  const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+  // When a guitar string is selected, octave errors are common because its
+  // second harmonic can dominate the fundamental. Resolve the octave against
+  // the selected standard string, without changing chromatic mode.
+  let measured=smooth;
+  if(tunerState.selectedMidi!==null){
+   const targetHz=440*2**((tunerState.selectedMidi-69)/12);
+   const options=[smooth/2,smooth,smooth*2,smooth*4].filter(v=>v>=targetHz*.72&&v<=targetHz*1.28);
+   if(options.length)measured=options.reduce((best,v)=>Math.abs(1200*Math.log2(v/targetHz))<Math.abs(1200*Math.log2(best/targetHz))?v:best,options[0]);
+  }
+  const midi=69+12*Math.log2(measured/440),near=Math.round(midi);
+  const target=tunerState.selectedMidi??near,targetHz=440*2**((target-69)/12),cents=Math.round(1200*Math.log2(measured/targetHz));
   const note=names[(target%12+12)%12]+(Math.floor(target/12)-1);
   $('tunerNote').textContent=names[(near%12+12)%12]+(Math.floor(near/12)-1);
-  $('tunerCents').textContent=(cents>0?'+':'')+cents+' cents · '+smooth.toFixed(1)+' Hz · alvo '+note;
+  $('tunerCents').textContent=(cents>0?'+':'')+cents+' cents · '+measured.toFixed(1)+' Hz · alvo '+note;
   $('tunerNeedle').style.transform='translateX(-50%) rotate('+Math.max(-65,Math.min(65,cents*1.3))+'deg)';
   const tuned=Math.abs(cents)<=5;
   $('tunerNeedle').style.background=tuned?'#d8fa87':'#fff';
